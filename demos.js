@@ -1022,6 +1022,151 @@
     });
   }
 
+
+  function stepProps(view) {
+    if (view === 'front') {
+      return [
+        { k: 'rect', x: 70, y: FLOOR - 26, w: 60, h: 26, fill: BENCH },
+        { k: 'rect', x: 70, y: FLOOR - 28, w: 60, h: 6, fill: PAD },
+        { k: 'rect', x: 164, y: FLOOR - 82, w: 5, h: 82, fill: LEG }
+      ];
+    }
+    return [
+      { k: 'rect', x: 122, y: FLOOR - 26, w: 52, h: 26, fill: BENCH },
+      { k: 'rect', x: 122, y: FLOOR - 28, w: 52, h: 6, fill: PAD },
+      { k: 'rect', x: 170, y: FLOOR - 82, w: 5, h: 82, fill: LEG }
+    ];
+  }
+
+  /* p is 0 on the floor (one foot already on the step) and 1 standing tall on it.
+     A negative p plays the same motion with the other leg, so the live loop can alternate. */
+  function stepUpSide(p, left) {
+    const u = Math.max(0, Math.min(1, Math.abs(p)));
+    const stepAnkY = FLOOR - 28;
+    const workAnk = [148, stepAnkY];
+    const trailAnk = [lerp(96, 138, u), lerp(FLOOR - 4, stepAnkY, u)];
+    const hip = [lerp(108, 134, u), lerp(98, 74, u)];
+    const shoF = polar(hip[0], hip[1], L.torso, -90);
+    const sho = [r1(shoF[0]), r1(shoF[1])];
+    const headF = polar(sho[0], sho[1], L.neck, -90);
+    const work = ikPrefer(hip, workAnk, L.thigh, L.shin, function (s) { return s.mid[0]; });
+    const trail = ikPrefer(hip, trailAnk, L.thigh, L.shin, function (s) { return left ? -s.mid[0] : s.mid[0]; });
+    const railHand = [168, r1(sho[1] + 8)];
+    const rail = reach(sho, railHand, function (s) { return s.mid[1]; });
+    const hang = reach(sho, [sho[0] + 2, sho[1] + 42], function (s) { return s.mid[0]; });
+    const j = {
+      head: [r1(headF[0]), r1(headF[1])],
+      sho: sho, hip: [r1(hip[0]), r1(hip[1])],
+      knee: work.mid, ank: work.end,
+      toe: [r1(work.end[0] + 11), work.end[1]],
+      heel: [r1(work.end[0] - 4), work.end[1]],
+      knee2: trail.mid, ank2: trail.end,
+      toe2: [r1(trail.end[0] + 11), trail.end[1]],
+      heel2: [r1(trail.end[0] - 4), trail.end[1]],
+      elb: rail.mid, hand: rail.end,
+      elb2: hang.mid, hand2: hang.end
+    };
+    return fig({
+      j: j, face: 'right',
+      lines: sideLinks(j, { thigh: true }),
+      dbs: [],
+      glow: [mid(j.hip, j.knee)],
+      props: stepProps('side'),
+      shadow: shadowAt(lerp(110, 140, u))
+    });
+  }
+
+  function stepUpFront(p, left) {
+    const u = Math.max(0, Math.min(1, Math.abs(p)));
+    const cx = 100;
+    const stepAnkY = FLOOR - 28;
+    const hipY = lerp(100, 76, u);
+    const shoY = lerp(58, 34, u);
+    const workSign = left ? -1 : 1;
+    const hipL = [cx - 12, hipY], hipR = [cx + 12, hipY];
+    const workHip = workSign < 0 ? hipL : hipR;
+    const trailHip = workSign < 0 ? hipR : hipL;
+    const workAnk = [cx + workSign * 14, stepAnkY];
+    const trailAnk = [cx - workSign * lerp(14, 8, u), lerp(FLOOR - 4, stepAnkY, u)];
+    const work = ikPrefer(workHip, workAnk, L.thigh, L.shin, function (s) { return workSign * (s.mid[0] - workHip[0]); });
+    const trail = ikPrefer(trailHip, trailAnk, L.thigh, L.shin, function (s) { return -workSign * (s.mid[0] - trailHip[0]); });
+    const j = {
+      head: [cx, shoY - 18], neck: [cx, shoY],
+      shoL: [cx - 22, shoY], shoR: [cx + 22, shoY],
+      hip: [cx, hipY], hipL: hipL, hipR: hipR,
+      kneeL: workSign < 0 ? work.mid : trail.mid,
+      kneeR: workSign < 0 ? trail.mid : work.mid,
+      ankL: workSign < 0 ? work.end : trail.end,
+      ankR: workSign < 0 ? trail.end : work.end
+    };
+    j.toeL = [r1(j.ankL[0] - 6), r1(j.ankL[1] + 2)];
+    j.toeR = [r1(j.ankR[0] + 6), r1(j.ankR[1] + 2)];
+    j.torso = [j.shoL, j.shoR, j.hipR, j.hipL];
+    const rail = reach(j.shoR, [162, r1(shoY + 24)], function (s) { return s.mid[1]; });
+    const hang = reach(j.shoL, [j.shoL[0] - 6, j.shoL[1] + 44], function (s) { return j.shoL[0] - s.mid[0]; });
+    j.elbR = rail.mid; j.handR = rail.end;
+    j.elbL = hang.mid; j.handL = hang.end;
+    return fig({
+      j: j, face: 'front', torso: j.torso,
+      lines: frontLinks(j, { thigh: true }),
+      dbs: [],
+      glow: [workSign < 0 ? mid(j.hipL, j.kneeL) : mid(j.hipR, j.kneeR)],
+      props: stepProps('front'),
+      shadow: shadowAt(cx)
+    });
+  }
+
+  function floorPressSide(p) {
+    const sho = [70, 148];
+    const hip = [110, 149];
+    const ank = [148, FLOOR - 4];
+    const leg = ikPrefer(hip, ank, L.thigh, L.shin, function (s) { return -s.mid[1]; });
+    const hand = [r1(sho[0] + lerp(4, 8, p)), r1(sho[1] - lerp(36, 14, p))];
+    const elb = [r1(sho[0] + lerp(6, 16, p)), r1(sho[1] - lerp(18, 2, p))];
+    const j = {
+      head: [55, 146], sho: sho, hip: hip,
+      knee: leg.mid, ank: leg.end,
+      toe: [r1(leg.end[0] + 12), leg.end[1]], heel: [r1(leg.end[0] - 4), leg.end[1]],
+      elb: elb, hand: hand,
+      elb2: [r1(elb[0] - 4), r1(elb[1] - 4)], hand2: [r1(hand[0] - 4), r1(hand[1] - 4)]
+    };
+    return fig({
+      j: j, face: 'up',
+      lines: sideLinks(j, { arm: true }),
+      dbs: [bell(j.hand2[0], j.hand2[1], 0, { opacity: 0.45, sx: 0.5 }), bell(hand[0], hand[1], 0, { sx: 0.5 })],
+      glow: [[sho[0] + 12, sho[1] - 6]],
+      props: [{ k: 'rect', x: 18, y: FLOOR - 2, w: 164, h: 4, fill: MAT }],
+      shadow: shadowAt(110)
+    });
+  }
+
+  function floorPressAbove(p) {
+    const cx = 100;
+    const shoL = [cx - 22, 52], shoR = [cx + 22, 52];
+    const hipY = 94;
+    const elbL = [r1(lerp(cx - 24, cx - 36, p)), r1(lerp(56, 64, p))];
+    const elbR = [r1(2 * cx - elbL[0]), elbL[1]];
+    const handL = [r1(lerp(cx - 22, cx - 32, p)), r1(lerp(48, 62, p))];
+    const handR = [r1(2 * cx - handL[0]), handL[1]];
+    const j = {
+      head: [cx, 28], neck: [cx, 42],
+      shoL: shoL, shoR: shoR, hip: [cx, hipY], hipL: [cx - 13, hipY], hipR: [cx + 13, hipY],
+      kneeL: [cx - 24, 126], kneeR: [cx + 24, 126],
+      ankL: [cx - 28, 136], ankR: [cx + 28, 136],
+      toeL: [cx - 30, 145], toeR: [cx + 30, 145],
+      elbL: elbL, handL: handL, elbR: elbR, handR: handR
+    };
+    return fig({
+      j: j, face: 'up',
+      torso: [shoL, shoR, j.hipR, j.hipL],
+      lines: frontLinks(j, { arm: true }),
+      dbs: [bell(handL[0], handL[1], 0), bell(handR[0], handR[1], 0)],
+      glow: [[cx - 11, 62], [cx + 11, 62]],
+      props: [{ k: 'rect', x: 40, y: 18, w: 120, h: 130, fill: MAT }],
+      ground: false
+    });
+  }
+
   function genericSide(p) {
     const j = sideFigure({ torso: -90, thigh: 84, shin: 96, ax: 108 });
     const hand = [j.sho[0] + lerp(8, 20, p), j.sho[1] + lerp(40, 8, p)];
@@ -1135,6 +1280,25 @@
       seq: [[1, 1.5, 'Raise out to the sides'], [1, 0.5, 'Squeeze the rear shoulders'], [0, 2.5, 'Lower slow'], [0, 0.5, 'Soft elbows, light bells']],
       pose: function (v, p) { return v === 'front' ? rearDeltFront(p) : rearDeltSide(p); }
     },
+    'step-up': {
+      grip: 'none', views: VIEWS.stand,
+      seq: [
+        [1, 1.8, 'Drive up through the working foot'],
+        [1, 0.7, 'Stand tall on the step'],
+        [0, 1.8, 'Step down with control'],
+        [0, 0.4, 'Switch legs, hold the rail'],
+        [-1, 1.8, 'Drive up through the other foot'],
+        [-1, 0.7, 'Stand tall on the step'],
+        [0, 1.8, 'Step down with control'],
+        [0, 0.4, 'Hold the rail']
+      ],
+      pose: function (v, p) { return v === 'front' ? stepUpFront(p, p < 0) : stepUpSide(p, p < 0); }
+    },
+    'floor-press': {
+      grip: 'horizontal', views: VIEWS.floor,
+      seq: [[1, 3, 'Lower until the elbows meet the floor'], [1, 0.4, 'Upper arms on the floor'], [0, 1.5, 'Press up'], [0, 0.7, 'Soft lockout']],
+      pose: function (v, p) { return v === 'front' ? floorPressAbove(p) : floorPressSide(p); }
+    },
     generic: {
       grip: 'horizontal', views: VIEWS.stand,
       seq: [[1, 1.5, ''], [0, 1.5, '']],
@@ -1151,7 +1315,9 @@
     'triceps-extension': 'overhead-triceps', fly: 'incline-fly', 'pushup': 'push-up',
     'chin-tucks': 'chin-tuck', 'wall-chin-tuck': 'chin-tuck',
     'y-t-raise': 'yt-raise', 'prone-yt': 'yt-raise', 'yt-raises': 'yt-raise',
-    'rear-delt': 'rear-delt-fly', 'rear-delt-flyes': 'rear-delt-fly', 'reverse-fly': 'rear-delt-fly'
+    'rear-delt': 'rear-delt-fly', 'rear-delt-flyes': 'rear-delt-fly', 'reverse-fly': 'rear-delt-fly',
+    'stepup': 'step-up', 'step-ups': 'step-up',
+    'db-floor-press': 'floor-press', floorpress: 'floor-press'
   };
 
   function resolve(id) {

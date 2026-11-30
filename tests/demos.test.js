@@ -137,3 +137,25 @@ test('chin tuck, Y-T raise, and rear-delt fly have their own demos', () => {
   assert.match(Demos.html('yt-raise', '#000'), /Above view of yt raise/);
   assert.match(Demos.html('rear-delt-fly', '#000'), /Front view of rear delt fly/);
 });
+
+test('step-up and floor-press have their own demos', () => {
+  ['step-up', 'floor-press'].forEach(id => {
+    assert.equal(Demos.resolve(id), id);
+    assert.ok(Demos.ids.includes(id));
+  });
+  assert.equal(Demos.resolve('step-ups'), 'step-up');
+  assert.equal(Demos.resolve('stepup'), 'step-up');
+  assert.equal(Demos.resolve('db-floor-press'), 'floor-press');
+  each('step-up', s => assert.equal(s.dbs.length, 0));
+  each('floor-press', s => {
+    assert.ok(s.dbs.length >= 1);
+    s.dbs.forEach(db => assert.equal(horiz(db), true, 'floor-press rot ' + db.rot + ' end ' + db.end));
+  });
+  const down = Demos.sample('step-up', 'side', 0);
+  const up = Demos.sample('step-up', 'side', 1);
+  assert.ok(up.head[1] < down.head[1] - 8, 'standing on the step should raise the head, down=' + down.head[1] + ' up=' + up.head[1]);
+  assert.match(Demos.html('step-up', '#000'), /Side view of step up/);
+  assert.match(Demos.html('step-up', '#000'), /Front view of step up/);
+  assert.match(Demos.html('floor-press', '#000'), /Above view of floor press/);
+  assert.match(Demos.html('floor-press', '#000'), /Side view of floor press/);
+});
