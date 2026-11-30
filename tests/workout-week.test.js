@@ -82,11 +82,11 @@ test('Monday Nov 30 is lower body at the night-before plan weights', () => {
   assert.equal(day.title, 'Lower Body Day');
   assert.equal(day.date, '2026-11-30');
   assert.deepEqual(day.exercises.map(e => [e.id, e.sets, e.reps, e.weight]), [
-    ['goblet-squat', 3, 10, 35],
-    ['rdl', 3, 10, 35],
+    ['goblet-squat', 3, 10, 30],
+    ['rdl', 3, 10, 30],
     ['step-up', 3, 10, 0],
-    ['glute-bridge', 3, 12, 35],
-    ['calf-raise', 3, 12, 35],
+    ['glute-bridge', 3, 12, 30],
+    ['calf-raise', 3, 12, 30],
     ['rear-delt-fly', 3, 12, 10],
     ['dead-bug', 3, 12, 0],
     ['chin-tuck', 2, 15, 0]

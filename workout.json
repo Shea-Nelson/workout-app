@@ -5,7 +5,7 @@
   "weekStart": "2026-11-16",
   "weekEnd": "2026-11-30",
   "title": "Nov 16–30, 2026",
-  "authoring": "Edit this file once a week or the night before, then push. Starting Mon Nov 23 the standing split is Monday lower body, Wednesday upper body, and Friday full body, all at 8:00 AM America/New_York. Tuesday and Thursday stay treadmill days. Fri Nov 20 stays lower body (it was first entered as full body). Each day needs its own id (2026-11-23-lower), date, dateLabel, time, title, notes, warmup, cooldown, and exercises. Each exercise needs sets, reps, weight, cues, and avoid (the common mistake). Shea is 50, rebuilding fitness, type 2 diabetes, dumbbells (one pair is 30 lb) and an adjustable bench, no barbell. Keep loads conservative. Never program a bench hip thrust, a Bulgarian split squat, reverse lunges, or any move where he balances or could slide on the bench edge. Use step-ups instead of lunges, and hold a rail. Glutes are a floor glute bridge with one dumbbell on the hips, 3 x 12. Current starting loads: goblet squat / RDL / glute bridge 30, calf raise 25, step-ups bodyweight, floor press 20, row 25, seated press 15, curl 15, triceps extension 15, rear-delt fly 10. Dumbbells only in 5 lb steps. A single-day object (exercises at the top, no days array) still loads. Mon Nov 30 is lower body as in the night-before plan: goblet squat / RDL / glute bridge / calf raise at 35 lb (drop 5 lb if form wobbles), step-ups bodyweight 3×10 each side, rear-delt fly 10 lb 3×12, dead bug 3×12, chin tuck 2×15. Add each new strength day to days and push the same day, or the app will keep showing the last day in the file.",
+  "authoring": "Edit this file once a week or the night before, then push. Starting Mon Nov 23 the standing split is Monday lower body, Wednesday upper body, and Friday full body, all at 8:00 AM America/New_York. Tuesday and Thursday stay treadmill days. Fri Nov 20 stays lower body (it was first entered as full body). Each day needs its own id (2026-11-23-lower), date, dateLabel, time, title, notes, warmup, cooldown, and exercises. Each exercise needs sets, reps, weight, cues, and avoid (the common mistake). Shea is 50, rebuilding fitness, type 2 diabetes, dumbbells (one pair is 30 lb) and an adjustable bench, no barbell. Keep loads conservative. Never program a bench hip thrust, a Bulgarian split squat, reverse lunges, or any move where he balances or could slide on the bench edge. Use step-ups instead of lunges, and hold a rail. Glutes are a floor glute bridge with one dumbbell on the hips, 3 x 12. Current starting loads: goblet squat / RDL / glute bridge 30, calf raise 25, step-ups bodyweight, floor press 20, row 25, seated press 15, curl 15, triceps extension 15, rear-delt fly 10. Dumbbells only in 5 lb steps. A single-day object (exercises at the top, no days array) still loads. Dumbbells are only 10–30 lb in 5 lb steps; never program 35 lb or heavier. At 30 lb, progress with more reps, a slower tempo, or an extra set. Mon Nov 30 is lower body: goblet squat / RDL / glute bridge / calf raise at 30 lb, step-ups bodyweight 3×10 each side, rear-delt fly 10 lb 3×12, dead bug 3×12, chin tuck 2×15. Add each new strength day to days and push the same day, or the app will keep showing the last day in the file.",
   "schedule": {
     "strengthDays": [
       "Monday",
@@ -721,9 +721,9 @@
         "Keep a quick carb nearby (glucose tabs or juice). Stop if you feel dizzy or have chest pain.",
         "After lifting, a short rise in sugar is common. An easy 10-minute walk afterward helps.",
         "First set of each move on the light end. Slow, clean reps beat heavy ones.",
-        "Lower body today. No log was found after Fri Nov 20, so loads follow that day's next targets. Drop 5 lb on any move that feels too heavy.",
-        "Goblet squat, Romanian deadlift, glute bridge, and calf raise are 35 lb (30 if form wobbles). Step-ups stay bodyweight; hold a rail. Add a light 5–10 lb dumbbell only if you are steady.",
-        "3+ reps left means go up 5 lb next time; if form breaks, drop 5 lb. No reverse lunges. Tuesday is treadmill. Chin tucks and a light rear-delt fly at the end for posture. Keep them gentle."
+        "Lower body today. Heaviest dumbbells are 30 lb (10–30 lb in 5 lb steps). Goblet squat, Romanian deadlift, glute bridge, and calf raise stay at 30. At 30 lb, progress with more reps or a slower tempo, not a heavier bell.",
+        "Step-ups stay bodyweight; hold a rail. Add a light 5–10 lb dumbbell only if you are steady.",
+        "At 30 lb, 3+ reps left means more reps or a slower tempo next time, not a heavier bell. If form breaks, drop 5 lb or ease the tempo. No reverse lunges. Tuesday is treadmill. Chin tucks and a light rear-delt fly at the end for posture. Keep them gentle."
       ],
       "warmup": [
         "3-minute easy walk on the Peloton Tread",
@@ -744,8 +744,8 @@
           "name": "Goblet squat",
           "sets": 3,
           "reps": 10,
-          "weight": 35,
-          "weightNote": "One dumbbell held at your chest. Use 30 lb if form wobbles",
+          "weight": 30,
+          "weightNote": "One dumbbell held at your chest",
           "muscles": "Thighs, glutes, core",
           "restSec": 90,
           "cues": [
@@ -754,15 +754,15 @@
             "Sit back and down, lower for 3 seconds, then drive up through your whole foot"
           ],
           "avoid": "Knees caving in. Push them out over your toes.",
-          "lastTime": "No log after Fri Nov 20 (30 lb, planned). Up to 35 today. Drop to 30 if form wobbles."
+          "lastTime": "No log after Fri Nov 20 (30 lb). Stay at 30 today; that is the heaviest dumbbell. Progress with the 3-second lowering, not a heavier bell."
         },
         {
           "id": "rdl",
           "name": "Dumbbell Romanian deadlift",
           "sets": 3,
           "reps": 10,
-          "weight": 35,
-          "weightNote": "Per hand. Use 30 lb × 12 if 35 feels too heavy",
+          "weight": 30,
+          "weightNote": "Per hand",
           "muscles": "Hamstrings, glutes, lower back",
           "restSec": 90,
           "cues": [
@@ -771,7 +771,7 @@
             "Slide the dumbbells down your thighs to mid-shin, squeeze glutes to stand"
           ],
           "avoid": "Rounding your back to reach lower.",
-          "lastTime": "No log after Fri Nov 20 (30 lb per hand, planned). Up to 35 today. Use 30 lb × 12 if needed."
+          "lastTime": "No log after Fri Nov 20 (30 lb per hand). Stay at 30 today; that is the heaviest dumbbell. If 3×10 is easy, add a little tempo, not a heavier bell."
         },
         {
           "id": "step-up",
@@ -796,7 +796,7 @@
           "name": "Floor glute bridge",
           "sets": 3,
           "reps": 12,
-          "weight": 35,
+          "weight": 30,
           "weightNote": "One dumbbell on your hip bones",
           "muscles": "Glutes, hamstrings",
           "restSec": 60,
@@ -806,14 +806,14 @@
             "Drive your hips up, squeeze 2 seconds, lower slowly"
           ],
           "avoid": "Arching your lower back at the top. This stays on the floor, never on the bench.",
-          "lastTime": "No log after Fri Nov 20 (30 lb, planned). Up to 35 today. 2-second squeeze at the top."
+          "lastTime": "No log after Fri Nov 20 (30 lb). Stay at 30 today, with a 2-second squeeze at the top. That is the heaviest dumbbell."
         },
         {
           "id": "calf-raise",
           "name": "Standing calf raise",
           "sets": 3,
           "reps": 12,
-          "weight": 35,
+          "weight": 30,
           "weightNote": "Per hand, on the floor",
           "muscles": "Calves",
           "restSec": 60,
@@ -823,7 +823,7 @@
             "Stay tall. A fingertip on the bench is fine if you sway"
           ],
           "avoid": "Don't do these on a step or the bench edge. Nothing to slip off.",
-          "lastTime": "No log after Fri Nov 20 (25 lb, planned). Up to 35 today, on the floor. Drop 5 lb if it feels too heavy."
+          "lastTime": "Fri Nov 20 was 30 lb (planned 25). Stay at 30 today, on the floor, with a 1-second pause at the top. That is the heaviest dumbbell."
         },
         {
           "id": "rear-delt-fly",
