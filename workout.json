@@ -3,9 +3,9 @@
   "schemaVersion": 1,
   "timezone": "America/New_York",
   "weekStart": "2026-11-16",
-  "weekEnd": "2026-12-07",
-  "title": "Nov 16 – Dec 7, 2026",
-  "authoring": "Edit this file once a week or the night before, then push. Starting Mon Nov 23 the standing split is Monday lower body, Wednesday upper body, and Friday full body, all at 8:00 AM America/New_York. Tuesday and Thursday stay treadmill days. Fri Nov 20 stays lower body (it was first entered as full body). Each day needs its own id (2026-11-23-lower), date, dateLabel, time, title, notes, warmup, cooldown, and exercises. Each exercise needs sets, reps, weight, cues, and avoid (the common mistake). Shea is 50, rebuilding fitness, type 2 diabetes, dumbbells (one pair is 30 lb) and an adjustable bench, no barbell. Keep loads conservative. Never program a bench hip thrust, a Bulgarian split squat, reverse lunges, or any move where he balances or could slide on the bench edge. Use step-ups instead of lunges, and hold a rail. Glutes are a floor glute bridge with one dumbbell on the hips, 3 x 12. Current starting loads: goblet squat / RDL / glute bridge 30, calf raise 25, step-ups bodyweight, floor press 20, row 25, seated press 15, curl 15, triceps extension 15, rear-delt fly 10. Dumbbells only in 5 lb steps. A single-day object (exercises at the top, no days array) still loads. Dumbbells are only 10–30 lb in 5 lb steps; never program 35 lb or heavier. At 30 lb, progress with more reps, a slower tempo, or an extra set. Mon Nov 30 is lower body: goblet squat / RDL / glute bridge / calf raise at 30 lb, step-ups bodyweight 3×10 each side, rear-delt fly 10 lb 3×12, dead bug 3×12, chin tuck 2×15. Wed Dec 2 is upper body: floor press 25, row 30, seated press 15 ×12, curl 20, triceps 15, rear-delt fly 10 ×15, dead bug 3×12, chin tuck 2×15. Fri Dec 4 is full body: goblet squat 30 ×12 ×2, floor press 25, RDL 30 ×2, row 30, glute bridge 30 ×2, seated press 15 ×12 ×2, dead bug 3×12, chin tuck 2×15. Add each new strength day to days and push the same day, or the app will keep showing the last day in the file. Mon Dec 7 is lower body: goblet squat 30 ×12 with a pause, RDL 30 ×12, step-ups holding 10 lb 3×10 each side, glute bridge 30 ×15, calf raise 30 ×15, rear-delt fly 10 ×15, dead bug 3×12, chin tuck 2×15.",
+  "weekEnd": "2026-12-09",
+  "title": "Nov 16 – Dec 9, 2026",
+  "authoring": "Edit this file once a week or the night before, then push. Starting Mon Nov 23 the standing split is Monday lower body, Wednesday upper body, and Friday full body, all at 8:00 AM America/New_York. Tuesday and Thursday stay treadmill days. Fri Nov 20 stays lower body (it was first entered as full body). Each day needs its own id (2026-11-23-lower), date, dateLabel, time, title, notes, warmup, cooldown, and exercises. Each exercise needs sets, reps, weight, cues, and avoid (the common mistake). Shea is 50, rebuilding fitness, type 2 diabetes, dumbbells (one pair is 30 lb) and an adjustable bench, no barbell. Keep loads conservative. Never program a bench hip thrust, a Bulgarian split squat, reverse lunges, or any move where he balances or could slide on the bench edge. Use step-ups instead of lunges, and hold a rail. Glutes are a floor glute bridge with one dumbbell on the hips, 3 x 12. Current starting loads: goblet squat / RDL / glute bridge 30, calf raise 25, step-ups bodyweight, floor press 20, row 25, seated press 15, curl 15, triceps extension 15, rear-delt fly 10. Dumbbells only in 5 lb steps. A single-day object (exercises at the top, no days array) still loads. Dumbbells are only 10–30 lb in 5 lb steps; never program 35 lb or heavier. At 30 lb, progress with more reps, a slower tempo, or an extra set. Mon Nov 30 is lower body: goblet squat / RDL / glute bridge / calf raise at 30 lb, step-ups bodyweight 3×10 each side, rear-delt fly 10 lb 3×12, dead bug 3×12, chin tuck 2×15. Wed Dec 2 is upper body: floor press 25, row 30, seated press 15 ×12, curl 20, triceps 15, rear-delt fly 10 ×15, dead bug 3×12, chin tuck 2×15. Fri Dec 4 is full body: goblet squat 30 ×12 ×2, floor press 25, RDL 30 ×2, row 30, glute bridge 30 ×2, seated press 15 ×12 ×2, dead bug 3×12, chin tuck 2×15. Add each new strength day to days and push the same day, or the app will keep showing the last day in the file. Mon Dec 7 is lower body: goblet squat 30 ×12 with a pause, RDL 30 ×12, step-ups holding 10 lb 3×10 each side, glute bridge 30 ×15, calf raise 30 ×15, rear-delt fly 10 ×15, dead bug 3×12, chin tuck 2×15. Wed Dec 9 is upper body, repeating the Dec 2 plan (no upper log since Nov 18): floor press 25, row 30, seated press 15 ×12, curl 20, triceps 15, rear-delt fly 10 ×15, dead bug 3×12, chin tuck 2×15.",
   "schedule": {
     "strengthDays": [
       "Monday",
@@ -1390,6 +1390,177 @@
           "avoid": "Don't tip your chin down or poke your head forward to start the rep. This is a slide back, not a nod.",
           "safety": "Keep this gentle. Don't press on or load the neck. Stop if you feel pain, numbness, or tingling.",
           "lastTime": "Mon Nov 30: 2×15. Same today, 3-second hold. Keep it gentle."
+        }
+      ]
+    },
+    {
+      "id": "2026-12-09-upper",
+      "date": "2026-12-09",
+      "dateLabel": "Wed Dec 9",
+      "time": "08:00",
+      "timeLabel": "8:00 AM",
+      "title": "Upper Body Day",
+      "subtitle": "Wednesday · 8:00 AM · about 45 min · dumbbells + bench",
+      "defaultRestSec": 90,
+      "notes": [
+        "Keep a quick carb nearby (glucose tabs or juice). Stop if you feel dizzy or have chest pain.",
+        "After lifting, a short rise in sugar is common. An easy 10-minute walk afterward helps.",
+        "First set of each move on the light end. Slow, clean reps beat heavy ones.",
+        "Upper body today. The chest move is a floor press, not a bench press. If a shoulder pinches, skip that move and jot a note.",
+        "Heaviest dumbbells are 30 lb (10–30 lb in 5 lb steps). Leave about 2 reps in the tank. At 30 lb, progress with more reps or a slower tempo, not a heavier bell.",
+        "Chin tucks and a light rear-delt fly at the end for posture. Keep them gentle."
+      ],
+      "warmup": [
+        "5-minute easy walk on the Peloton Tread",
+        "10 arm circles each direction",
+        "10 wall push-ups, or hands on the bench",
+        "10 shoulder-blade squeezes, arms at your sides"
+      ],
+      "cooldown": [
+        "3-minute easy walk",
+        "Chest stretch in a doorway, 30 s",
+        "Cross-body shoulder stretch, 30 s each",
+        "Lat stretch: both hands on the bench, sit your hips back, 30 s"
+      ],
+      "exercises": [
+        {
+          "id": "floor-press",
+          "name": "Dumbbell floor press",
+          "sets": 3,
+          "reps": 10,
+          "weight": 25,
+          "weightNote": "Per hand",
+          "muscles": "Chest, front shoulders, triceps",
+          "restSec": 90,
+          "cues": [
+            "Lie on the floor, knees bent, feet flat. Shoulder blades pinched back",
+            "Start with the dumbbells over your chest. Lower until your elbows rest on the floor, about 45° from your sides",
+            "Press to straight arms, then lower under control. Pause on the floor, do not bounce"
+          ],
+          "avoid": "Bouncing your elbows off the floor, or flaring them straight out to the sides.",
+          "safety": "Keep your lower back gently pressed toward the floor. Stop if a shoulder pinches.",
+          "lastTime": "Wed Dec 2 plan was 25 lb (no log). Last logged Wed Nov 18: 25 lb, 3×10. 25 lb, 3×10 today; 30 next time if set 1 leaves 3+ reps."
+        },
+        {
+          "id": "one-arm-row",
+          "name": "One-arm dumbbell row",
+          "sets": 3,
+          "reps": 10,
+          "weight": 30,
+          "weightNote": "Per side",
+          "muscles": "Upper back, lats, biceps",
+          "restSec": 60,
+          "cues": [
+            "One knee and one hand on the bench, back flat like a table",
+            "Pull the dumbbell toward your hip, not your chest",
+            "Lower slowly until your arm is straight"
+          ],
+          "avoid": "Twisting your torso to heave the weight up.",
+          "lastTime": "Wed Dec 2 plan was 30 lb, 3×10 (no log). 30 lb today, the heaviest bell. Progress with reps or a slow lowering."
+        },
+        {
+          "id": "seated-press",
+          "name": "Seated shoulder press",
+          "sets": 3,
+          "reps": 12,
+          "weight": 15,
+          "weightNote": "Per hand",
+          "muscles": "Shoulders, triceps",
+          "restSec": 75,
+          "cues": [
+            "Bench upright, whole back against the pad, feet flat",
+            "Start with dumbbells at ear height, palms forward",
+            "Press straight up, then lower under control"
+          ],
+          "avoid": "Arching your lower back off the pad.",
+          "lastTime": "Wed Dec 2 plan was 15 lb, 3×12 (no log). Last logged Nov 18: 12, 12, 11. Stay at 15 and go for 12 on every set."
+        },
+        {
+          "id": "biceps-curl",
+          "name": "Dumbbell biceps curl",
+          "sets": 3,
+          "reps": 10,
+          "weight": 20,
+          "weightNote": "Per hand",
+          "muscles": "Biceps",
+          "restSec": 60,
+          "cues": [
+            "Stand tall, elbows pinned near your ribs, palms facing forward",
+            "Curl the dumbbells to shoulder height without swinging",
+            "Lower for a full 3 seconds"
+          ],
+          "avoid": "Swinging your torso or letting the elbows drift forward.",
+          "lastTime": "Wed Dec 2 plan was 20 lb, 3×10 (no log). Same today, with a 3-second lowering."
+        },
+        {
+          "id": "overhead-triceps",
+          "name": "Seated overhead triceps extension",
+          "sets": 3,
+          "reps": 10,
+          "weight": 15,
+          "weightNote": "One dumbbell, both hands",
+          "muscles": "Triceps",
+          "restSec": 60,
+          "cues": [
+            "Bench upright, whole back against the pad",
+            "Both hands cup one end of the dumbbell over your head",
+            "Bend the elbows to lower it behind your head, then straighten"
+          ],
+          "avoid": "Flaring the elbows wide, or arching your lower back off the pad.",
+          "lastTime": "Wed Dec 2 plan was 15 lb, 3×10 (no log). Last logged Nov 18: 2×12, third set skipped. Stay at 15 and finish all 3 sets."
+        },
+        {
+          "id": "rear-delt-fly",
+          "name": "Dumbbell rear-delt fly",
+          "sets": 3,
+          "reps": 15,
+          "weight": 10,
+          "weightNote": "Per hand. Light on purpose; 10 lb is the lightest bell",
+          "muscles": "Rear shoulders, mid-back",
+          "restSec": 60,
+          "cues": [
+            "Soft knees, hinge at the hips, back flat, arms hang under your shoulders",
+            "Slight bend in the elbows. Raise the dumbbells out to the sides until they line up with your shoulders",
+            "Lead with the elbows, squeeze the rear shoulders, then lower for 2 seconds"
+          ],
+          "avoid": "Don't swing your torso or turn this into a shrug. The torso stays still.",
+          "safety": "Keep it light. Neck stays long, eyes on the floor. Stop if you feel pain, numbness, or tingling.",
+          "lastTime": "Mon Dec 7 plan was 10 lb, 3×15 (no log). 10 is the lightest bell, so 3×15 again today."
+        },
+        {
+          "id": "dead-bug",
+          "name": "Dead bug (core finisher)",
+          "sets": 3,
+          "reps": 12,
+          "weight": 0,
+          "weightNote": "Reps per side",
+          "muscles": "Deep core",
+          "restSec": 60,
+          "cues": [
+            "Lie on your back, arms up, knees bent 90° over your hips",
+            "Press your lower back into the floor",
+            "Slowly reach one arm back and the opposite leg out, then switch"
+          ],
+          "avoid": "Letting your lower back pop off the floor. If the left hip pops or grinds, keep that leg a few inches higher or tap the heel instead.",
+          "lastTime": "Mon Dec 7 plan was 3×12 (no log). Same today, slow, back flat. If the left hip pops, stop that leg a few inches higher or use heel taps."
+        },
+        {
+          "id": "chin-tuck",
+          "name": "Chin tuck",
+          "sets": 2,
+          "reps": 15,
+          "weight": 0,
+          "weightNote": "Hold 3 seconds each rep. Against a wall, or lie on your back",
+          "muscles": "Deep neck flexors, posture",
+          "restSec": 45,
+          "cues": [
+            "Stand with the back of your head, shoulders, and hips against a wall, or lie on your back with knees bent",
+            "Eyes stay level. Make a gentle double chin and slide your head straight back",
+            "Hold 3 seconds, then ease back to the start. Breathe through the hold"
+          ],
+          "avoid": "Don't tip your chin down or poke your head forward to start the rep. This is a slide back, not a nod.",
+          "safety": "Keep this gentle. Don't press on or load the neck. Stop if you feel pain, numbness, or tingling.",
+          "lastTime": "Mon Dec 7 plan was 2×15 (no log). Same today, 3-second holds. Keep it gentle."
         }
       ]
     }
