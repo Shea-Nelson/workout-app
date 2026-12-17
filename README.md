@@ -106,7 +106,7 @@ Starting Monday, November 23, 2026, the standing split is lower body on Monday, 
 
 ## Motion graphics
 
-Each exercise draws a side view and a second view (front, or from above when he is lying down). Dumbbells follow the grip: vertical at the chest for a goblet squat, horizontal for presses, rows, and flies, neutral (thumbs up) for hammer curls, at the sides for lunges and calf raises, across the hips for the floor bridge. The line under the figures is a form cue timed to the rep. If the phone asks for reduced motion, the figures start paused on that cue. Pause and play are saved on the device.
+Twelve lifts play a silent looping character animation: goblet squat, Romanian deadlift, glute bridge, calf raise, step-up, floor press, one-arm row, seated overhead press, biceps curl, overhead triceps extension, rear-delt fly, and chin tuck. The clips live in `demos/videos/` (`<slug>-<angle>.mp4`). Standing and seated moves open on Front and can switch to Side, 3/4, and Back. Floor moves (glute bridge and floor press) open on Side and can switch to Top-down, 3/4, and Feet. A loop downloads when its card is near the screen, and only the selected angle is fetched. Dead bug, and any later move without a clip, still uses the drawn figures: a side view and a second view (front, or from above when he is lying down). Dumbbells in those drawings follow the grip: vertical at the chest for a goblet squat, horizontal for presses, rows, and flies, neutral (thumbs up) for hammer curls, at the sides for lunges and calf raises, across the hips for the floor bridge. The line under a drawn figure is a form cue timed to the rep. If the phone asks for reduced motion, demos start paused. Pause and play are saved on the device.
 
 ## Other apps
 

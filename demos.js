@@ -1,6 +1,8 @@
-/* Exercise demos: two angles, fixed-length limbs, dumbbells in the real grip.
-   Side and front (or above) share one clock. p=0 and p=1 match the cue sequence.
-   No images, no filters. Off-screen demos do not paint. Reduced motion starts paused. */
+/* Exercise demos. Twelve lifts play a silent looping character video with four
+   camera angles. Dead bug, and any move without a clip, keeps the drawn figures:
+   two angles, fixed-length limbs, dumbbells in the real grip. Side and front
+   (or above) share one clock. p=0 and p=1 match the cue sequence.
+   Off-screen demos do not paint or download video. Reduced motion starts paused. */
 (function (root, factory) {
   const api = factory();
   if (typeof module === 'object' && module.exports) module.exports = api;
@@ -1309,7 +1311,8 @@
   const ALIAS = {
     squat: 'goblet-squat', 'db-bench-press': 'bench-press', bench: 'bench-press',
     row: 'one-arm-row', 'dumbbell-row': 'one-arm-row', 'romanian-deadlift': 'rdl',
-    'shoulder-press': 'seated-press', ohp: 'seated-press', 'hip-bridge': 'glute-bridge',
+    'shoulder-press': 'seated-press', ohp: 'seated-press', 'seated-overhead-press': 'seated-press',
+    'hip-bridge': 'glute-bridge',
     'glute-bridges': 'glute-bridge', deadbug: 'dead-bug', lunge: 'reverse-lunge',
     curl: 'biceps-curl', hammer: 'hammer-curl', triceps: 'overhead-triceps',
     'triceps-extension': 'overhead-triceps', fly: 'incline-fly', 'pushup': 'push-up',
@@ -1319,6 +1322,37 @@
     'stepup': 'step-up', 'step-ups': 'step-up',
     'db-floor-press': 'floor-press', floorpress: 'floor-press'
   };
+
+  /* Approved loops only. Dead bug is intentionally absent so it keeps the drawn demo. */
+  const CLIP_ROOT = 'demos/videos/';
+  const STAND_ANGLES = [
+    { id: 'front', label: 'Front', aria: 'Front' },
+    { id: 'side', label: 'Side', aria: 'Side' },
+    { id: 'front-3q', label: '3/4', aria: 'Front 3/4' },
+    { id: 'back', label: 'Back', aria: 'Back' }
+  ];
+  const GROUND_ANGLES = [
+    { id: 'top-down', label: 'Top-down', aria: 'Top-down' },
+    { id: 'side', label: 'Side', aria: 'Side' },
+    { id: 'front-3q', label: '3/4', aria: '3/4' },
+    { id: 'feet', label: 'Feet', aria: 'Feet' }
+  ];
+  const CLIPS = {
+    'goblet-squat': { file: 'goblet-squat', ground: false },
+    rdl: { file: 'romanian-deadlift', ground: false },
+    'calf-raise': { file: 'calf-raise', ground: false },
+    'step-up': { file: 'step-up', ground: false },
+    'one-arm-row': { file: 'one-arm-row', ground: false },
+    'seated-press': { file: 'seated-overhead-press', ground: false },
+    'biceps-curl': { file: 'biceps-curl', ground: false },
+    'overhead-triceps': { file: 'overhead-triceps', ground: false },
+    'rear-delt-fly': { file: 'rear-delt-fly', ground: false },
+    'chin-tuck': { file: 'chin-tuck', ground: false },
+    'glute-bridge': { file: 'glute-bridge', ground: true },
+    'floor-press': { file: 'floor-press', ground: true }
+  };
+  const angleMemory = Object.create(null);
+  const playbackTime = Object.create(null);
 
   function resolve(id) {
     id = String(id || '').toLowerCase();
@@ -1487,7 +1521,64 @@
     return String(id || 'exercise').replace(/-/g, ' ');
   }
 
+  function clipOf(id) {
+    const key = resolve(id);
+    const spec = CLIPS[key];
+    if (!spec) return null;
+    const list = spec.ground ? GROUND_ANGLES : STAND_ANGLES;
+    const angles = list.map(function (a) {
+      return {
+        id: a.id,
+        label: a.label,
+        aria: a.aria + ' view of ' + niceName(key),
+        src: CLIP_ROOT + spec.file + '-' + a.id + '.mp4'
+      };
+    });
+    return { id: key, file: spec.file, ground: !!spec.ground, def: spec.ground ? 'side' : 'front', angles: angles };
+  }
+
+  function clipView(id, angle) {
+    const clip = clipOf(id);
+    if (!clip) return null;
+    let found = null;
+    for (let i = 0; i < clip.angles.length; i++) {
+      if (clip.angles[i].id === angle) found = clip.angles[i];
+    }
+    if (!found) {
+      for (let n = 0; n < clip.angles.length; n++) {
+        if (clip.angles[n].id === clip.def) found = clip.angles[n];
+      }
+    }
+    return { id: clip.id, angle: found.id, label: found.label, aria: found.aria, src: found.src };
+  }
+
+  function chosenAngle(id) {
+    const clip = clipOf(id);
+    if (!clip) return null;
+    const saved = angleMemory[clip.id];
+    if (saved && clip.angles.some(function (a) { return a.id === saved; })) return saved;
+    return clip.def;
+  }
+
+  function clipHtml(id, col) {
+    const clip = clipOf(id);
+    const view = clipView(id, chosenAngle(id));
+    const name = niceName(clip.id);
+    const buttons = clip.angles.map(function (a) {
+      const on = a.id === view.angle;
+      return '<button type="button" class="dangle" data-angle="' + a.id + '" data-src="' + a.src + '" aria-pressed="' + (on ? 'true' : 'false') + '" aria-label="' + a.aria + '">' + a.label + '</button>';
+    }).join('');
+    return '<div class="demo demo-clip" data-demo="' + clip.id + '" data-col="' + (col || '') + '">' +
+      '<div class="dclip">' +
+      '<video class="dvid" width="720" height="1272" autoplay loop muted playsinline preload="metadata" data-angle="' + view.angle + '" data-src="' + view.src + '" aria-label="' + view.aria + '"></video>' +
+      '<p class="visually-hidden">Silent looping demonstration of the ' + name + '. The written cues below describe the movement.</p>' +
+      '</div>' +
+      '<div class="dangles" role="group" aria-label="Camera angle for ' + name + '">' + buttons + '</div>' +
+      '<div class="dbar"><span class="dlab">Silent loop</span><button class="dplay" type="button">Pause</button></div></div>';
+  }
+
   function html(id, col) {
+    if (clipOf(id)) return clipHtml(id, col);
     const d = find(id);
     const views = d.views.map(function (v) {
       return '<figure><figcaption>' + v.label + '</figcaption><svg viewBox="0 -8 200 174" data-view="' + v.k + '" role="img" aria-label="' + v.label + ' view of ' + niceName(resolve(id)) + '"></svg></figure>';
@@ -1500,8 +1591,11 @@
     resolve: resolve,
     sample: sample,
     html: html,
+    clips: clipOf,
+    clipView: clipView,
     mount: function () {},
     toggle: function () {},
+    snapshot: function () {},
     renderStill: function () {}
   };
 
@@ -1515,11 +1609,96 @@
   let t0 = 0;
   let raf = 0;
   const io = 'IntersectionObserver' in window ? new IntersectionObserver(function (entries) {
-    entries.forEach(function (e) { if (e.isIntersecting) live.add(e.target); else live.delete(e.target); });
+    entries.forEach(function (e) {
+      if (e.isIntersecting) {
+        live.add(e.target);
+        if (e.target.classList.contains('demo-clip')) loadClip(e.target, wantsMotion());
+      } else {
+        live.delete(e.target);
+        const video = e.target.querySelector('video');
+        if (video) video.pause();
+      }
+    });
     kick();
   }, { rootMargin: '120px' }) : null;
 
   const reduceMotion = function () { return !!(mq && mq.matches); };
+  const wantsMotion = function () { return playing && !reduceMotion(); };
+  let clipToken = 0;
+
+  function isClip(el) { return !!(el && el.classList && el.classList.contains('demo-clip')); }
+
+  function drawingCount() {
+    let n = 0;
+    live.forEach(function (el) { if (!isClip(el)) n++; });
+    return n;
+  }
+
+  function syncAngle(el, view) {
+    el.querySelectorAll('.dangle').forEach(function (b) {
+      b.setAttribute('aria-pressed', b.dataset.angle === view.angle ? 'true' : 'false');
+    });
+    const video = el.querySelector('video');
+    if (!video) return;
+    video.dataset.angle = view.angle;
+    video.dataset.src = view.src;
+    video.setAttribute('aria-label', view.aria);
+  }
+
+  function loadClip(el, play) {
+    const video = el.querySelector('video');
+    if (!video) return;
+    const view = clipView(el.dataset.demo, video.dataset.angle || chosenAngle(el.dataset.demo));
+    if (!view) return;
+    syncAngle(el, view);
+    video.muted = true;
+    video.defaultMuted = true;
+    video.playsInline = true;
+    if (play) video.setAttribute('autoplay', '');
+    else video.removeAttribute('autoplay');
+    const mark = playbackTime[el.dataset.demo];
+    const seekTo = mark && mark.angle === view.angle ? mark.time : 0;
+    const fresh = video.dataset.loaded !== view.src;
+    const begin = function () {
+      if (fresh && seekTo > 0.2) {
+        try { video.currentTime = seekTo; } catch (err) { /* not seekable yet */ }
+      }
+      if (play && (live.has(el) || !io)) {
+        const pending = video.play();
+        if (pending && pending.catch) pending.catch(function () { /* autoplay can wait for a tap */ });
+      } else video.pause();
+    };
+    if (!fresh) {
+      begin();
+      return;
+    }
+    const token = String(++clipToken);
+    video.dataset.token = token;
+    video.addEventListener('loadedmetadata', function () {
+      if (video.dataset.token !== token) return;
+      begin();
+    }, { once: true });
+    video.dataset.loaded = view.src;
+    video.preload = 'metadata';
+    video.src = view.src;
+  }
+
+  function selectAngle(el, angle) {
+    const view = clipView(el.dataset.demo, angle);
+    if (!view) return;
+    angleMemory[el.dataset.demo] = view.angle;
+    delete playbackTime[el.dataset.demo];
+    syncAngle(el, view);
+    if (live.has(el) || !io) {
+      loadClip(el, wantsMotion());
+      return;
+    }
+    const video = el.querySelector('video');
+    if (video && video.dataset.loaded && video.dataset.loaded !== view.src) {
+      video.removeAttribute('src');
+      video.dataset.loaded = '';
+    }
+  }
 
   function paintOne(el, t) {
     const d = find(el.dataset.demo);
@@ -1545,15 +1724,18 @@
 
   function frame(now) {
     const t = (now - t0) / 1000;
+    let drawing = 0;
     live.forEach(function (el) {
       if (!el.isConnected) { live.delete(el); return; }
+      if (isClip(el)) return;
+      drawing++;
       try { paintOne(el, t); } catch (err) { /* keep the other demos running */ }
     });
-    raf = playing && live.size ? requestAnimationFrame(frame) : 0;
+    raf = playing && drawing ? requestAnimationFrame(frame) : 0;
   }
 
   function kick(resetClock) {
-    if (playing && live.size && !raf) {
+    if (playing && drawingCount() && !raf) {
       if (resetClock || !t0) t0 = performance.now();
       raf = requestAnimationFrame(frame);
     }
@@ -1567,22 +1749,49 @@
     });
   }
 
+  api.snapshot = function () {
+    document.querySelectorAll('.demo-clip').forEach(function (el) {
+      const video = el.querySelector('video');
+      if (!video || !video.dataset.angle) return;
+      angleMemory[el.dataset.demo] = video.dataset.angle;
+      if (video.dataset.loaded) playbackTime[el.dataset.demo] = { angle: video.dataset.angle, time: video.currentTime || 0 };
+    });
+  };
+
   api.mount = function (rootEl) {
     (rootEl || document).querySelectorAll('.demo').forEach(function (el) {
       if (io) io.observe(el);
       else live.add(el);
-      try { paintOne(el, playing ? (performance.now() - t0) / 1000 : 0); } catch (err) { /* ignore a bad pose */ }
+      if (isClip(el)) {
+        if (!io) loadClip(el, wantsMotion());
+      } else {
+        try { paintOne(el, playing ? (performance.now() - t0) / 1000 : 0); } catch (err) { /* ignore a bad pose */ }
+      }
     });
     syncBtns();
     kick();
   };
 
+  function syncClips(play) {
+    document.querySelectorAll('.demo-clip').forEach(function (el) {
+      const video = el.querySelector('video');
+      if (!video) return;
+      if (!play) {
+        video.removeAttribute('autoplay');
+        video.pause();
+        return;
+      }
+      if (live.has(el) || !io) loadClip(el, true);
+    });
+  }
+
   api.toggle = function () {
     playing = !playing;
     try { localStorage.setItem('wk.demoPlay', playing ? '1' : '0'); } catch (e) { /* private mode */ }
     syncBtns();
+    syncClips(playing && !reduceMotion());
     if (playing) kick(true);
-    else document.querySelectorAll('.demo').forEach(function (el) { paintOne(el, 0); });
+    else document.querySelectorAll('.demo').forEach(function (el) { if (!isClip(el)) paintOne(el, 0); });
   };
 
   api.renderStill = function (svg, id, view, p, col) {
@@ -1595,13 +1804,20 @@
         playing = false;
         try { localStorage.setItem('wk.demoPlay', '0'); } catch (e) { /* ignore */ }
         syncBtns();
-        document.querySelectorAll('.demo').forEach(function (el) { paintOne(el, 0); });
+        syncClips(false);
+        document.querySelectorAll('.demo').forEach(function (el) { if (!isClip(el)) paintOne(el, 0); });
       }
     });
   }
 
   document.addEventListener('click', function (e) {
-    if (e.target.closest('.dplay') || e.target.closest('.demo svg')) api.toggle();
+    const angle = e.target.closest('.dangle');
+    if (angle) {
+      const demo = angle.closest('.demo-clip');
+      if (demo) selectAngle(demo, angle.dataset.angle);
+      return;
+    }
+    if (e.target.closest('.dplay') || e.target.closest('.demo svg') || e.target.closest('.demo video')) api.toggle();
   });
 
   return api;
