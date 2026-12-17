@@ -1,5 +1,5 @@
-/* Exercise demos. Twelve lifts play a silent looping character video with four
-   camera angles. Dead bug, and any move without a clip, keeps the drawn figures:
+/* Exercise demos. Thirteen lifts play a silent looping character video with four
+   camera angles. Any move without a clip keeps the drawn figures:
    two angles, fixed-length limbs, dumbbells in the real grip. Side and front
    (or above) share one clock. p=0 and p=1 match the cue sequence.
    Off-screen demos do not paint or download video. Reduced motion starts paused. */
@@ -1323,7 +1323,7 @@
     'db-floor-press': 'floor-press', floorpress: 'floor-press'
   };
 
-  /* Approved loops only. Dead bug is intentionally absent so it keeps the drawn demo. */
+  /* Approved loops only. Moves that are not listed here keep the drawn demo. */
   const CLIP_ROOT = 'demos/videos/';
   const STAND_ANGLES = [
     { id: 'front', label: 'Front', aria: 'Front' },
@@ -1349,7 +1349,8 @@
     'rear-delt-fly': { file: 'rear-delt-fly', ground: false },
     'chin-tuck': { file: 'chin-tuck', ground: false },
     'glute-bridge': { file: 'glute-bridge', ground: true },
-    'floor-press': { file: 'floor-press', ground: true }
+    'floor-press': { file: 'floor-press', ground: true },
+    'dead-bug': { file: 'dead-bug', ground: true }
   };
   const angleMemory = Object.create(null);
   const playbackTime = Object.create(null);

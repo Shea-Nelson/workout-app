@@ -161,7 +161,7 @@ test('step-up and floor-press have their own demos', () => {
   assert.doesNotMatch(Demos.html('floor-press', '#000'), /<svg/);
 });
 
-test('character loops cover twelve exercises and dead bug stays drawn', () => {
+test('character loops cover thirteen exercises and unclipped moves stay drawn', () => {
   const stand = ['front', 'side', 'front-3q', 'back'];
   const ground = ['top-down', 'side', 'front-3q', 'feet'];
   const moves = {
@@ -176,7 +176,8 @@ test('character loops cover twelve exercises and dead bug stays drawn', () => {
     'rear-delt-fly': { file: 'rear-delt-fly', angles: stand, def: 'front' },
     'chin-tuck': { file: 'chin-tuck', angles: stand, def: 'front' },
     'glute-bridge': { file: 'glute-bridge', angles: ground, def: 'side' },
-    'floor-press': { file: 'floor-press', angles: ground, def: 'side' }
+    'floor-press': { file: 'floor-press', angles: ground, def: 'side' },
+    'dead-bug': { file: 'dead-bug', angles: ground, def: 'side' }
   };
   const files = new Set();
   Object.keys(moves).forEach(id => {
@@ -210,20 +211,20 @@ test('character loops cover twelve exercises and dead bug stays drawn', () => {
     });
     assert.equal(Demos.clipView(id, 'nope').angle, spec.def);
   });
-  assert.equal(files.size, 48);
+  assert.equal(files.size, 52);
   const onDisk = fs.readdirSync(path.join(__dirname, '..', 'demos', 'videos')).filter(name => name.endsWith('.mp4'));
-  assert.equal(onDisk.length, 48);
-  assert.deepEqual(onDisk.filter(name => name.includes('dead-bug')), []);
+  assert.equal(onDisk.length, 52);
+  assert.deepEqual(onDisk.filter(name => name.startsWith('dead-bug-')).sort(), [
+    'dead-bug-feet.mp4', 'dead-bug-front-3q.mp4', 'dead-bug-side.mp4', 'dead-bug-top-down.mp4'
+  ]);
   onDisk.forEach(name => assert.equal(files.has('demos/videos/' + name), true, name));
 
-  assert.equal(Demos.clips('dead-bug'), null);
-  assert.equal(Demos.clips('deadbug'), null);
-  const bug = Demos.html('dead-bug', '#000');
-  assert.doesNotMatch(bug, /<video\b/);
-  assert.doesNotMatch(bug, /demos\/videos\//);
-  assert.match(bug, /data-view="side"/);
-  assert.match(bug, /data-view="front"/);
-  assert.match(bug, /Above view of dead bug/);
+  assert.equal(Demos.clips('deadbug').id, 'dead-bug');
+  assert.equal(Demos.clipView('deadbug', 'feet').src, 'demos/videos/dead-bug-feet.mp4');
+  assert.match(Demos.html('dead-bug', '#000'), /Side view of dead bug/);
+  assert.match(Demos.html('dead-bug', '#000'), /Top-down view of dead bug/);
+  assert.match(Demos.html('dead-bug', '#000'), /Feet view of dead bug/);
+  assert.doesNotMatch(Demos.html('dead-bug', '#000'), /<svg/);
   ['push-up', 'yt-raise', 'hammer-curl', 'bench-press', 'generic', 'incline-fly'].forEach(id => {
     assert.equal(Demos.clips(id), null, id);
     assert.match(Demos.html(id, '#000'), /<svg/);
