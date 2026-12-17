@@ -237,8 +237,8 @@ test('character loops cover thirteen exercises and unclipped moves stay drawn', 
 
 test('the service worker leaves exercise videos on the network', () => {
   const sw = fs.readFileSync(path.join(__dirname, '..', 'sw.js'), 'utf8');
-  assert.match(sw, /const CACHE='wk-v30'/);
-  assert.doesNotMatch(sw, /wk-v29/);
+  assert.match(sw, /const CACHE='wk-v31'/);
+  assert.doesNotMatch(sw, /wk-v30/);
   assert.match(sw, /\\.mp4\$\/i\.test\(u\.pathname\)\) return;/);
   assert.doesNotMatch(sw, /demos\/videos/);
   const shell = sw.slice(sw.indexOf('SHELL='), sw.indexOf('self.addEventListener'));
