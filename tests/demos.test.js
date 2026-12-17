@@ -156,6 +156,91 @@ test('step-up and floor-press have their own demos', () => {
   assert.ok(up.head[1] < down.head[1] - 8, 'standing on the step should raise the head, down=' + down.head[1] + ' up=' + up.head[1]);
   assert.match(Demos.html('step-up', '#000'), /Side view of step up/);
   assert.match(Demos.html('step-up', '#000'), /Front view of step up/);
-  assert.match(Demos.html('floor-press', '#000'), /Above view of floor press/);
+  assert.match(Demos.html('floor-press', '#000'), /Top-down view of floor press/);
   assert.match(Demos.html('floor-press', '#000'), /Side view of floor press/);
+  assert.doesNotMatch(Demos.html('floor-press', '#000'), /<svg/);
+});
+
+test('character loops cover thirteen exercises and unclipped moves stay drawn', () => {
+  const stand = ['front', 'side', 'front-3q', 'back'];
+  const ground = ['top-down', 'side', 'front-3q', 'feet'];
+  const moves = {
+    'goblet-squat': { file: 'goblet-squat', angles: stand, def: 'front' },
+    rdl: { file: 'romanian-deadlift', angles: stand, def: 'front' },
+    'calf-raise': { file: 'calf-raise', angles: stand, def: 'front' },
+    'step-up': { file: 'step-up', angles: stand, def: 'front' },
+    'one-arm-row': { file: 'one-arm-row', angles: stand, def: 'front' },
+    'seated-press': { file: 'seated-overhead-press', angles: stand, def: 'front' },
+    'biceps-curl': { file: 'biceps-curl', angles: stand, def: 'front' },
+    'overhead-triceps': { file: 'overhead-triceps', angles: stand, def: 'front' },
+    'rear-delt-fly': { file: 'rear-delt-fly', angles: stand, def: 'front' },
+    'chin-tuck': { file: 'chin-tuck', angles: stand, def: 'front' },
+    'glute-bridge': { file: 'glute-bridge', angles: ground, def: 'side' },
+    'floor-press': { file: 'floor-press', angles: ground, def: 'side' },
+    'dead-bug': { file: 'dead-bug', angles: ground, def: 'side' }
+  };
+  const files = new Set();
+  Object.keys(moves).forEach(id => {
+    const spec = moves[id];
+    const clip = Demos.clips(id);
+    assert.equal(clip.id, Demos.resolve(id));
+    assert.equal(clip.file, spec.file);
+    assert.equal(clip.def, spec.def);
+    assert.deepEqual(clip.angles.map(a => a.id), spec.angles);
+    const html = Demos.html(id, '#0d5c45');
+    assert.match(html, /<video\b/);
+    assert.match(html, /\bautoplay\b/);
+    assert.match(html, /\bloop\b/);
+    assert.match(html, /\bmuted\b/);
+    assert.match(html, /\bplaysinline\b/);
+    assert.match(html, /preload="metadata"/);
+    assert.match(html, /width="720"/);
+    assert.match(html, /height="1272"/);
+    assert.equal((html.match(/class="dangle"/g) || []).length, 4);
+    assert.match(html, new RegExp('data-angle="' + spec.def + '"[^>]*aria-pressed="true"'));
+    assert.doesNotMatch(html, /<svg/);
+    assert.doesNotMatch(html, /<video[^>]*\ssrc=/);
+    clip.angles.forEach(angle => {
+      const view = Demos.clipView(id, angle.id);
+      assert.equal(view.angle, angle.id);
+      assert.equal(view.src, 'demos/videos/' + spec.file + '-' + angle.id + '.mp4');
+      assert.equal(fs.existsSync(path.join(__dirname, '..', view.src)), true, view.src);
+      assert.match(html, new RegExp('data-angle="' + angle.id + '"'));
+      assert.match(html, new RegExp('data-src="' + view.src.replace(/[.]/g, '\\.') + '"'));
+      files.add(view.src);
+    });
+    assert.equal(Demos.clipView(id, 'nope').angle, spec.def);
+  });
+  assert.equal(files.size, 52);
+  const onDisk = fs.readdirSync(path.join(__dirname, '..', 'demos', 'videos')).filter(name => name.endsWith('.mp4'));
+  assert.equal(onDisk.length, 52);
+  assert.deepEqual(onDisk.filter(name => name.startsWith('dead-bug-')).sort(), [
+    'dead-bug-feet.mp4', 'dead-bug-front-3q.mp4', 'dead-bug-side.mp4', 'dead-bug-top-down.mp4'
+  ]);
+  onDisk.forEach(name => assert.equal(files.has('demos/videos/' + name), true, name));
+
+  assert.equal(Demos.clips('deadbug').id, 'dead-bug');
+  assert.equal(Demos.clipView('deadbug', 'feet').src, 'demos/videos/dead-bug-feet.mp4');
+  assert.match(Demos.html('dead-bug', '#000'), /Side view of dead bug/);
+  assert.match(Demos.html('dead-bug', '#000'), /Top-down view of dead bug/);
+  assert.match(Demos.html('dead-bug', '#000'), /Feet view of dead bug/);
+  assert.doesNotMatch(Demos.html('dead-bug', '#000'), /<svg/);
+  ['push-up', 'yt-raise', 'hammer-curl', 'bench-press', 'generic', 'incline-fly'].forEach(id => {
+    assert.equal(Demos.clips(id), null, id);
+    assert.match(Demos.html(id, '#000'), /<svg/);
+    assert.doesNotMatch(Demos.html(id, '#000'), /<video\b/);
+  });
+  assert.equal(Demos.clips('romanian-deadlift').file, 'romanian-deadlift');
+  assert.equal(Demos.clips('seated-overhead-press').id, 'seated-press');
+  assert.equal(Demos.clipView('seated-overhead-press', 'back').src, 'demos/videos/seated-overhead-press-back.mp4');
+});
+
+test('the service worker leaves exercise videos on the network', () => {
+  const sw = fs.readFileSync(path.join(__dirname, '..', 'sw.js'), 'utf8');
+  assert.match(sw, /const CACHE='wk-v30'/);
+  assert.doesNotMatch(sw, /wk-v29/);
+  assert.match(sw, /\\.mp4\$\/i\.test\(u\.pathname\)\) return;/);
+  assert.doesNotMatch(sw, /demos\/videos/);
+  const shell = sw.slice(sw.indexOf('SHELL='), sw.indexOf('self.addEventListener'));
+  assert.doesNotMatch(shell, /\.mp4/);
 });
