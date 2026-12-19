@@ -6,7 +6,7 @@ Home-screen strength workouts, served by GitHub Pages from this repo. Open the a
 
 The app POSTs `Content-Type: application/json` and the same JSON keys as before. It sends an `Authorization` header only when a key is saved. That request is cross-origin, so the browser asks the webhook for permission first. If the webhook does not allow this website, the summary says the browser blocked the send and the log stays on the phone. `api2.cursor.sh` and `api.cursor.com` only allow that browser check from cursor.com, so this page talks to the relay instead. The relay forwards the log to the Grok Bot webhook. Tap **Send test** on the Auto-sync screen to see the result in plain words.
 
-The plan for the week lives in [`workout.json`](workout.json). A scheduled job edits that file by hand and pushes it once a week, or the night before.
+The plan for the week lives in [`workout.json`](workout.json). A scheduled job edits that file by hand and pushes it once a week, or the night before. The service worker fetches that file network-first, so a plan-only update does not need a cache-version bump.
 
 ## Week file
 
@@ -106,7 +106,7 @@ Starting Monday, November 23, 2026, the standing split is lower body on Monday, 
 
 ## Motion graphics
 
-Thirteen lifts play a silent looping character animation: goblet squat, Romanian deadlift, glute bridge, calf raise, step-up, floor press, one-arm row, seated overhead press, biceps curl, overhead triceps extension, rear-delt fly, dead bug, and chin tuck. The 52 clips live in `demos/videos/` (`<slug>-<angle>.mp4`). Standing and seated moves open on Front and can switch to Side, 3/4, and Back. Floor moves (glute bridge, floor press, and dead bug) open on Side and can switch to Top-down, 3/4, and Feet. A loop downloads when its card is near the screen, and only the selected angle is fetched. Any later move without a clip still uses the drawn figures: a side view and a second view (front, or from above when he is lying down). Dumbbells in those drawings follow the grip: vertical at the chest for a goblet squat, horizontal for presses, rows, and flies, neutral (thumbs up) for hammer curls, at the sides for lunges and calf raises, across the hips for the floor bridge. The line under a drawn figure is a form cue timed to the rep. If the phone asks for reduced motion, demos start paused. Pause and play are saved on the device.
+Thirteen lifts play a silent looping character animation: goblet squat, Romanian deadlift, glute bridge, calf raise, step-up, floor press, one-arm row, seated overhead press, biceps curl, overhead triceps extension, rear-delt fly, dead bug, and chin tuck. The 52 clips live in `demos/videos/` (`<slug>-<angle>.mp4`). Standing and seated moves open on Front and can switch to Side, 3/4, and Back. Floor moves (glute bridge, floor press, and dead bug) open on Side and can switch to Top-down, 3/4, and Feet. A loop downloads when its card is near the screen, and only the selected angle is fetched. The service worker leaves `.mp4` files on the network, so a failed or offline clip falls back to the drawn figures: a side view and a second view (front, or from above when he is lying down). Any later move without a clip still uses those drawings. Dumbbells in those drawings follow the grip: vertical at the chest for a goblet squat, horizontal for presses, rows, and flies, neutral (thumbs up) for hammer curls, at the sides for lunges and calf raises, across the hips for the floor bridge. The line under a drawn figure is a form cue timed to the rep. If the phone asks for reduced motion, demos start paused. Pause and play are saved on the device.
 
 ## Other apps
 
@@ -121,4 +121,4 @@ This repo holds only the workout app. The other apps moved to their own repos on
 | Board games | [Shea-Nelson/game-library](https://github.com/Shea-Nelson/game-library) | https://shea-nelson.github.io/game-library/ |
 | All pages | [Shea-Nelson/shea-nelson.github.io](https://github.com/Shea-Nelson/shea-nelson.github.io) | https://shea-nelson.github.io/ |
 
-The old folders here are now one-line redirect pages, and `404.html` forwards any other old `/workout-app/...` link (PDFs, data files) to the same file at its new home. Don't add app content back to those folders.
+`404.html` forwards any old `/workout-app/...` link for those apps (pages, PDFs, data files) to the same file at its new home. Don't add app content back under those old paths.

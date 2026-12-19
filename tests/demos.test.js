@@ -235,12 +235,36 @@ test('character loops cover thirteen exercises and unclipped moves stay drawn', 
   assert.equal(Demos.clipView('seated-overhead-press', 'back').src, 'demos/videos/seated-overhead-press-back.mp4');
 });
 
-test('the service worker leaves exercise videos on the network', () => {
+test('clipped moves keep a drawn figure for offline and load errors', () => {
+  Demos.ids.forEach(id => {
+    if (!Demos.clips(id)) return;
+    const drawn = Demos.html(id, '#0d5c45', { drawn: true });
+    assert.match(drawn, /<svg/, id);
+    assert.match(drawn, /data-view="side"/, id);
+    assert.match(drawn, /data-view="front"/, id);
+    assert.doesNotMatch(drawn, /<video\b/, id);
+    assert.equal(drawn, Demos.drawnHtml(id, '#0d5c45'));
+    each(id, (s, view, p) => {
+      assert.ok(s.points.length >= 6, id + ' ' + view + ' ' + p);
+    });
+  });
+  const src = fs.readFileSync(path.join(__dirname, '..', 'demos.js'), 'utf8');
+  assert.match(src, /fallbackDrawn/);
+  assert.match(src, /video\.addEventListener\('error'/);
+  assert.match(src, /drawnHtml\(el\.dataset\.demo/);
+});
+
+test('the service worker versions the shell and leaves the plan and videos on the network', () => {
   const sw = fs.readFileSync(path.join(__dirname, '..', 'sw.js'), 'utf8');
-  assert.match(sw, /const CACHE='wk-v32'/);
-  assert.doesNotMatch(sw, /wk-v31/);
+  const cache = /const CACHE='([^']+)'/.exec(sw);
+  assert.ok(cache, 'CACHE assignment');
+  assert.match(cache[1], /^wk-v\d+$/);
   assert.match(sw, /\\.mp4\$\/i\.test\(u\.pathname\)\) return;/);
   assert.doesNotMatch(sw, /demos\/videos/);
   const shell = sw.slice(sw.indexOf('SHELL='), sw.indexOf('self.addEventListener'));
   assert.doesNotMatch(shell, /\.mp4/);
+  assert.doesNotMatch(shell, /workout\.json/);
+  assert.match(sw, /u\.pathname\.endsWith\('workout\.json'\)\?'workout\.json'/);
+  assert.match(sw, /Network-first/);
+  assert.match(sw, /plan-only update does not need a new CACHE version/);
 });

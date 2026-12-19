@@ -6,426 +6,145 @@ const W = require('../week.js');
 
 const root = path.join(__dirname, '..');
 const week = JSON.parse(fs.readFileSync(path.join(root, 'workout.json'), 'utf8'));
+const DATE_RE = /^(\d{4})-(\d{2})-(\d{2})$/;
+const TITLE_SLUG = {
+  'Lower Body Day': 'lower',
+  'Upper Body Day': 'upper',
+  'Full Body Day': 'full'
+};
 
-test('the file covers Fri Nov 20 lower plus the week of Nov 23 split and Mon Nov 30', () => {
+function addDays(iso, n) {
+  const m = DATE_RE.exec(iso);
+  const utc = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]) + n, 17, 0, 0));
+  return utc.toISOString().slice(0, 10);
+}
+
+function expectedLabel(iso) {
+  const m = DATE_RE.exec(iso);
+  const utc = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]), 17, 0, 0));
+  const weekday = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', weekday: 'short' }).format(utc);
+  const month = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', month: 'short' }).format(utc);
+  return weekday + ' ' + month + ' ' + Number(m[3]);
+}
+
+function escapeRe(text) {
+  return String(text).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+test('the week file is internally consistent and follows the standing split', () => {
   assert.equal(week.schema, 'workout.week');
-  assert.equal(week.weekStart, '2026-11-16');
-  assert.equal(week.weekEnd, '2026-12-18');
+  assert.equal(week.schemaVersion, 1);
   assert.equal(week.timezone, 'America/New_York');
-  assert.deepEqual(week.schedule.split, {
-    effective: '2026-11-23',
-    Monday: 'Lower Body',
-    Wednesday: 'Upper Body',
-    Friday: 'Full Body'
-  });
+  assert.match(week.weekStart, DATE_RE);
+  assert.match(week.weekEnd, DATE_RE);
+  assert.ok(week.weekStart <= week.weekEnd);
+  assert.ok(week.title);
+  assert.deepEqual(week.schedule.strengthDays, ['Monday', 'Wednesday', 'Friday']);
+  assert.equal(week.schedule.time, '08:00');
+  assert.equal(week.schedule.timeLabel, '8:00 AM');
+  assert.match(week.schedule.split.effective, DATE_RE);
+  assert.equal(week.schedule.split.Monday, 'Lower Body');
+  assert.equal(week.schedule.split.Wednesday, 'Upper Body');
+  assert.equal(week.schedule.split.Friday, 'Full Body');
+
   const plan = W.normalize(week);
-  assert.deepEqual(plan.days.map(d => d.id), [
-    '2026-11-20-lower',
-    '2026-11-23-lower',
-    '2026-11-25-upper',
-    '2026-11-27-full',
-    '2026-11-30-lower',
-    '2026-12-02-upper',
-    '2026-12-04-full',
-    '2026-12-07-lower',
-    '2026-12-09-upper',
-    '2026-12-11-full',
-    '2026-12-14-lower',
-    '2026-12-16-upper',
-    '2026-12-18-full'
-  ]);
-  assert.deepEqual(plan.days.map(d => d.date), [
-    '2026-11-20',
-    '2026-11-23',
-    '2026-11-25',
-    '2026-11-27',
-    '2026-11-30',
-    '2026-12-02',
-    '2026-12-04',
-    '2026-12-07',
-    '2026-12-09',
-    '2026-12-11',
-    '2026-12-14',
-    '2026-12-16',
-    '2026-12-18'
-  ]);
-  assert.deepEqual(plan.days.map(d => d.time), ['08:00', '08:00', '08:00', '08:00', '08:00', '08:00', '08:00', '08:00', '08:00', '08:00', '08:00', '08:00', '08:00']);
-  assert.equal(W.weekdayLong('2026-11-20'), 'Friday');
-  assert.equal(W.weekdayLong('2026-11-23'), 'Monday');
-  assert.equal(W.weekdayLong('2026-11-25'), 'Wednesday');
-  assert.equal(W.weekdayLong('2026-11-27'), 'Friday');
-  assert.equal(W.weekdayLong('2026-11-30'), 'Monday');
-  assert.equal(W.weekdayLong('2026-12-02'), 'Wednesday');
-  assert.equal(W.weekdayLong('2026-12-04'), 'Friday');
-  assert.equal(W.weekdayLong('2026-12-07'), 'Monday');
-  assert.equal(W.weekdayLong('2026-12-09'), 'Wednesday');
-  assert.equal(W.weekdayLong('2026-12-11'), 'Friday');
-  assert.equal(W.weekdayLong('2026-12-14'), 'Monday');
-  assert.equal(W.weekdayLong('2026-12-16'), 'Wednesday');
-  assert.equal(W.weekdayLong('2026-12-18'), 'Friday');
-  assert.deepEqual(plan.days.map(d => d.title), [
-    'Lower Body Day',
-    'Lower Body Day',
-    'Upper Body Day',
-    'Full Body Day',
-    'Lower Body Day',
-    'Upper Body Day',
-    'Full Body Day',
-    'Lower Body Day',
-    'Upper Body Day',
-    'Full Body Day',
-    'Lower Body Day',
-    'Upper Body Day',
-    'Full Body Day'
-  ]);
-});
+  assert.equal(plan.legacy, false);
+  assert.ok(plan.days.length >= 1);
+  assert.equal(plan.days[0].date >= week.weekStart, true);
+  assert.equal(plan.days[plan.days.length - 1].date <= week.weekEnd, true);
 
-test('Friday Nov 20 and Monday Nov 23 are lower body at current weights, with step-ups instead of lunges', () => {
-  const ids = ['2026-11-20-lower', '2026-11-23-lower'];
-  ids.forEach(id => {
-    const day = week.days.find(d => d.id === id);
-    assert.equal(day.title, 'Lower Body Day');
-    assert.deepEqual(day.exercises.map(e => [e.id, e.sets, e.reps, e.weight]), [
-      ['goblet-squat', 3, 10, 30],
-      ['rdl', 3, 10, 30],
-      ['step-up', 3, 8, 0],
-      ['glute-bridge', 3, 12, 30],
-      ['calf-raise', 3, 12, 25],
-      ['rear-delt-fly', 3, 10, 10],
-      ['dead-bug', 2, 12, 0],
-      ['chin-tuck', 2, 12, 0]
-    ]);
-    assert.equal(day.exercises.some(e => e.id === 'reverse-lunge'), false);
-    const step = day.exercises.find(e => e.id === 'step-up');
-    assert.match(step.weightNote, /rail/i);
-    assert.match(step.safety, /rail|wall/i);
-    const bridge = day.exercises.find(e => e.id === 'glute-bridge');
-    assert.match(bridge.name, /floor/i);
-    const tuck = day.exercises.find(e => e.id === 'chin-tuck');
-    assert.match(tuck.safety, /pain, numbness, or tingling/i);
-    const fly = day.exercises.find(e => e.id === 'rear-delt-fly');
-    assert.match(fly.safety, /pain, numbness, or tingling/i);
+  const ids = new Set();
+  const dates = new Set();
+  plan.days.forEach((day, i) => {
+    assert.match(day.date, DATE_RE, day.id);
+    assert.equal(day.dateLabel, expectedLabel(day.date), day.id);
+    assert.equal(day.time, week.schedule.time, day.id);
+    assert.equal(day.timeLabel, week.schedule.timeLabel, day.id);
+    assert.ok(TITLE_SLUG[day.title], day.title);
+    assert.equal(day.id, day.date + '-' + TITLE_SLUG[day.title], day.id);
+    assert.equal(ids.has(day.id), false, day.id);
+    assert.equal(dates.has(day.date), false, day.date);
+    ids.add(day.id);
+    dates.add(day.date);
+    if (i) assert.equal(day.date > plan.days[i - 1].date, true, day.id);
+    const weekday = W.weekdayLong(day.date);
+    assert.equal(week.schedule.strengthDays.includes(weekday), true, day.date + ' ' + weekday);
+    if (day.date >= week.schedule.split.effective) {
+      assert.match(day.title, new RegExp('^' + escapeRe(week.schedule.split[weekday])));
+    }
   });
 });
 
-
-test('Monday Nov 30 is lower body at the night-before plan weights', () => {
-  const day = week.days.find(d => d.id === '2026-11-30-lower');
-  assert.equal(day.title, 'Lower Body Day');
-  assert.equal(day.date, '2026-11-30');
-  assert.deepEqual(day.exercises.map(e => [e.id, e.sets, e.reps, e.weight]), [
-    ['goblet-squat', 3, 10, 30],
-    ['rdl', 3, 10, 30],
-    ['step-up', 3, 10, 0],
-    ['glute-bridge', 3, 12, 30],
-    ['calf-raise', 3, 12, 30],
-    ['rear-delt-fly', 3, 12, 10],
-    ['dead-bug', 3, 12, 0],
-    ['chin-tuck', 2, 15, 0]
-  ]);
-  assert.equal(day.exercises.some(e => e.id === 'reverse-lunge'), false);
-  const step = day.exercises.find(e => e.id === 'step-up');
-  assert.match(step.weightNote, /rail/i);
-  assert.match(step.safety, /rail|wall/i);
-  const bridge = day.exercises.find(e => e.id === 'glute-bridge');
-  assert.match(bridge.name, /floor/i);
-  const tuck = day.exercises.find(e => e.id === 'chin-tuck');
-  assert.match(tuck.safety, /pain, numbness, or tingling/i);
-  const fly = day.exercises.find(e => e.id === 'rear-delt-fly');
-  assert.match(fly.safety, /pain, numbness, or tingling/i);
-});
-
-test('Wednesday is upper and Friday Nov 27 is full body, with a floor press and no lunges', () => {
-  const wed = week.days.find(d => d.id === '2026-11-25-upper');
-  const fri = week.days.find(d => d.id === '2026-11-27-full');
-  assert.equal(wed.title, 'Upper Body Day');
-  assert.equal(fri.title, 'Full Body Day');
-  assert.deepEqual(wed.exercises.map(e => [e.id, e.sets, e.reps, e.weight]), [
-    ['floor-press', 3, 10, 20],
-    ['one-arm-row', 3, 10, 25],
-    ['seated-press', 3, 10, 15],
-    ['biceps-curl', 3, 10, 15],
-    ['overhead-triceps', 3, 10, 15],
-    ['rear-delt-fly', 3, 10, 10],
-    ['dead-bug', 2, 12, 0],
-    ['chin-tuck', 2, 12, 0]
-  ]);
-  assert.deepEqual(fri.exercises.map(e => [e.id, e.sets, e.reps, e.weight]), [
-    ['goblet-squat', 3, 10, 30],
-    ['floor-press', 3, 10, 20],
-    ['one-arm-row', 3, 10, 25],
-    ['rdl', 3, 10, 30],
-    ['seated-press', 3, 10, 15],
-    ['glute-bridge', 3, 12, 30],
-    ['dead-bug', 2, 12, 0],
-    ['chin-tuck', 2, 12, 0]
-  ]);
-  const lower = fri.exercises.filter(e => ['goblet-squat', 'rdl', 'glute-bridge'].includes(e.id));
-  const upper = fri.exercises.filter(e => ['floor-press', 'one-arm-row', 'seated-press'].includes(e.id));
-  const core = fri.exercises.filter(e => ['dead-bug', 'chin-tuck'].includes(e.id));
-  assert.equal(lower.length, 3);
-  assert.equal(upper.length, 3);
-  assert.equal(core.length, 2);
-  assert.equal(fri.exercises.some(e => e.id === 'reverse-lunge'), false);
-  assert.match(fri.exercises.find(e => e.id === 'glute-bridge').name, /floor/i);
-  assert.ok(fri.cooldown.some(line => /doorway/i.test(line)));
-  wed.exercises.filter(e => e.id === 'chin-tuck' || e.id === 'rear-delt-fly').forEach(e => {
-    assert.ok(e.safety && /pain, numbness, or tingling/i.test(e.safety), e.id);
-  });
-});
-
-test('Wednesday Dec 2 is upper body within the 10-30 lb dumbbells', () => {
-  const day = week.days.find(d => d.id === '2026-12-02-upper');
-  assert.equal(day.title, 'Upper Body Day');
-  assert.equal(day.date, '2026-12-02');
-  assert.deepEqual(day.exercises.map(e => [e.id, e.sets, e.reps, e.weight]), [
-    ['floor-press', 3, 10, 25],
-    ['one-arm-row', 3, 10, 30],
-    ['seated-press', 3, 12, 15],
-    ['biceps-curl', 3, 10, 20],
-    ['overhead-triceps', 3, 10, 15],
-    ['rear-delt-fly', 3, 15, 10],
-    ['dead-bug', 3, 12, 0],
-    ['chin-tuck', 2, 15, 0]
-  ]);
-  day.exercises.forEach(e => assert.ok(e.weight === 0 || (e.weight >= 10 && e.weight <= 30), e.id));
-  day.exercises.filter(e => e.id === 'chin-tuck' || e.id === 'rear-delt-fly').forEach(e => {
-    assert.match(e.safety, /pain, numbness, or tingling/i);
-  });
-});
-
-test('Friday Dec 4 is full body within the 10-30 lb dumbbells, lighter on legs', () => {
-  const day = week.days.find(d => d.id === '2026-12-04-full');
-  assert.equal(day.title, 'Full Body Day');
-  assert.equal(day.date, '2026-12-04');
-  assert.deepEqual(day.exercises.map(e => [e.id, e.sets, e.reps, e.weight]), [
-    ['goblet-squat', 2, 12, 30],
-    ['floor-press', 3, 10, 25],
-    ['rdl', 2, 10, 30],
-    ['one-arm-row', 3, 10, 30],
-    ['glute-bridge', 2, 12, 30],
-    ['seated-press', 2, 12, 15],
-    ['dead-bug', 3, 12, 0],
-    ['chin-tuck', 2, 15, 0]
-  ]);
-  day.exercises.forEach(e => assert.ok(e.weight === 0 || (e.weight >= 10 && e.weight <= 30), e.id));
-  assert.equal(day.exercises.some(e => e.id === 'reverse-lunge'), false);
-  assert.match(day.exercises.find(e => e.id === 'glute-bridge').name, /floor/i);
-  assert.ok(day.cooldown.some(line => /doorway/i.test(line)));
-});
-
-test('Monday Dec 7 is lower body within the 10-30 lb dumbbells', () => {
-  const day = week.days.find(d => d.id === '2026-12-07-lower');
-  assert.equal(day.title, 'Lower Body Day');
-  assert.equal(day.date, '2026-12-07');
-  assert.deepEqual(day.exercises.map(e => [e.id, e.sets, e.reps, e.weight]), [
-    ['goblet-squat', 3, 12, 30],
-    ['rdl', 3, 12, 30],
-    ['step-up', 3, 10, 10],
-    ['glute-bridge', 3, 15, 30],
-    ['calf-raise', 3, 15, 30],
-    ['rear-delt-fly', 3, 15, 10],
-    ['dead-bug', 3, 12, 0],
-    ['chin-tuck', 2, 15, 0]
-  ]);
-  day.exercises.forEach(e => assert.ok(e.weight === 0 || (e.weight >= 10 && e.weight <= 30), e.id));
-  assert.equal(day.exercises.some(e => e.id === 'reverse-lunge'), false);
-  assert.match(day.exercises.find(e => e.id === 'step-up').safety, /rail|wall/i);
-  assert.match(day.exercises.find(e => e.id === 'glute-bridge').name, /floor/i);
-});
-
-test('Wednesday Dec 9 is upper body within the 10-30 lb dumbbells', () => {
-  const day = week.days.find(d => d.id === '2026-12-09-upper');
-  assert.equal(day.title, 'Upper Body Day');
-  assert.equal(day.date, '2026-12-09');
-  assert.deepEqual(day.exercises.map(e => [e.id, e.sets, e.reps, e.weight]), [
-    ['floor-press', 3, 10, 25],
-    ['one-arm-row', 3, 10, 30],
-    ['seated-press', 3, 12, 15],
-    ['biceps-curl', 3, 10, 20],
-    ['overhead-triceps', 3, 10, 15],
-    ['rear-delt-fly', 3, 15, 10],
-    ['dead-bug', 3, 12, 0],
-    ['chin-tuck', 2, 15, 0]
-  ]);
-  day.exercises.forEach(e => assert.ok(e.weight === 0 || (e.weight >= 10 && e.weight <= 30), e.id));
-});
-
-test('Friday Dec 11 is full body within the 10-30 lb dumbbells, lighter on legs', () => {
-  const day = week.days.find(d => d.id === '2026-12-11-full');
-  assert.equal(day.title, 'Full Body Day');
-  assert.equal(day.date, '2026-12-11');
-  assert.deepEqual(day.exercises.map(e => [e.id, e.sets, e.reps, e.weight]), [
-    ['goblet-squat', 2, 12, 30],
-    ['floor-press', 3, 10, 25],
-    ['rdl', 2, 12, 30],
-    ['one-arm-row', 3, 10, 30],
-    ['glute-bridge', 2, 15, 30],
-    ['seated-press', 2, 12, 15],
-    ['dead-bug', 3, 12, 0],
-    ['chin-tuck', 2, 15, 0]
-  ]);
-  day.exercises.forEach(e => assert.ok(e.weight === 0 || (e.weight >= 10 && e.weight <= 30), e.id));
-  assert.equal(day.exercises.some(e => e.id === 'reverse-lunge'), false);
-  assert.match(day.exercises.find(e => e.id === 'glute-bridge').name, /floor/i);
-});
-
-test('Monday Dec 14 is lower body within the 10-30 lb dumbbells, repeating Dec 7', () => {
-  const day = week.days.find(d => d.id === '2026-12-14-lower');
-  assert.equal(day.title, 'Lower Body Day');
-  assert.equal(day.date, '2026-12-14');
-  assert.deepEqual(day.exercises.map(e => [e.id, e.sets, e.reps, e.weight]), [
-    ['goblet-squat', 3, 12, 30],
-    ['rdl', 3, 12, 30],
-    ['step-up', 3, 10, 10],
-    ['glute-bridge', 3, 15, 30],
-    ['calf-raise', 3, 15, 30],
-    ['rear-delt-fly', 3, 15, 10],
-    ['dead-bug', 3, 12, 0],
-    ['chin-tuck', 2, 15, 0]
-  ]);
-  day.exercises.forEach(e => assert.ok(e.weight === 0 || (e.weight >= 10 && e.weight <= 30), e.id));
-  assert.equal(day.exercises.some(e => e.id === 'reverse-lunge'), false);
-  assert.match(day.exercises.find(e => e.id === 'glute-bridge').name, /floor/i);
-});
-
-test('Wednesday Dec 16 is upper body within the 10-30 lb dumbbells, rear-delt fly up to 15', () => {
-  const day = week.days.find(d => d.id === '2026-12-16-upper');
-  assert.equal(day.title, 'Upper Body Day');
-  assert.equal(day.date, '2026-12-16');
-  assert.deepEqual(day.exercises.map(e => [e.id, e.sets, e.reps, e.weight]), [['floor-press', 3, 10, 25], ['one-arm-row', 3, 10, 30], ['seated-press', 3, 12, 15], ['biceps-curl', 3, 10, 20], ['overhead-triceps', 3, 10, 15], ['rear-delt-fly', 3, 12, 15], ['dead-bug', 3, 12, 0], ['chin-tuck', 2, 15, 0]]);
-  day.exercises.forEach(e => assert.ok(e.weight === 0 || (e.weight >= 10 && e.weight <= 30), e.id));
-});
-
-test('Friday Dec 18 is full body within the 10-30 lb dumbbells, repeating Dec 11', () => {
-  const day = week.days.find(d => d.id === '2026-12-18-full');
-  assert.equal(day.title, 'Full Body Day');
-  assert.equal(day.date, '2026-12-18');
-  assert.equal(day.dateLabel, 'Fri Dec 18');
-  assert.deepEqual(day.exercises.map(e => [e.id, e.sets, e.reps, e.weight]), [
-    ['goblet-squat', 2, 12, 30],
-    ['floor-press', 3, 10, 25],
-    ['rdl', 2, 12, 30],
-    ['one-arm-row', 3, 10, 30],
-    ['glute-bridge', 2, 15, 30],
-    ['seated-press', 2, 12, 15],
-    ['dead-bug', 3, 12, 0],
-    ['chin-tuck', 2, 15, 0]
-  ]);
-  day.exercises.forEach(e => assert.ok(e.weight === 0 || (e.weight >= 10 && e.weight <= 30), e.id));
-  assert.equal(day.exercises.some(e => e.weight >= 35), false);
-  assert.equal(day.exercises.some(e => e.id === 'reverse-lunge'), false);
-  assert.match(day.exercises.find(e => e.id === 'glute-bridge').name, /floor/i);
-  assert.match(day.exercises.find(e => e.id === 'goblet-squat').cues.join(' '), /3 seconds/);
-  assert.match(day.exercises.find(e => e.id === 'goblet-squat').cues.join(' '), /pause 1 second/);
-  assert.match(day.exercises.find(e => e.id === 'floor-press').lastTime, /30 lb next time if set 1 leaves 3\+ reps/);
-  assert.match(day.exercises.find(e => e.id === 'rdl').lastTime, /3-second lowering/);
-  assert.match(day.exercises.find(e => e.id === 'one-arm-row').lastTime, /reps or a slow lowering/);
-  assert.match(day.exercises.find(e => e.id === 'glute-bridge').cues.join(' '), /squeeze 2 seconds/);
-  assert.match(day.exercises.find(e => e.id === 'seated-press').lastTime, /Stay at 15 until every set hits 12/);
-  assert.match(day.exercises.find(e => e.id === 'dead-bug').avoid, /left hip/);
-  assert.match(day.exercises.find(e => e.id === 'chin-tuck').weightNote, /3 seconds/);
-  assert.match(day.notes[0], /glucose tabs/);
-  assert.match(day.notes[1], /10-minute walk/);
-  assert.match(day.notes[2], /light end/);
-  assert.ok(day.cooldown.some(line => /doorway/i.test(line)));
-});
-
-test('every exercise has cues, a common mistake, and the day has warm-up and cool-down', () => {
+test('every programmed day stays inside the load, safety, and equipment rules', () => {
   const banned = /hip thrust|bulgarian|bench edge|slide off the bench|reverse lunge/i;
   week.days.forEach(day => {
     assert.ok(day.warmup.length >= 3, day.id);
     assert.ok(day.cooldown.length >= 3, day.id);
     assert.ok(day.notes.length >= 3, day.id);
+    assert.match(day.notes.join(' '), /glucose tabs/i, day.id);
+    assert.match(day.notes.join(' '), /10-minute walk/i, day.id);
+    assert.match(day.notes.join(' '), /light/i, day.id);
+    assert.equal(day.exercises.some(e => e.id === 'reverse-lunge'), false, day.id);
     day.exercises.forEach(ex => {
+      assert.ok(ex.id && ex.name, day.id);
+      assert.ok(ex.sets >= 1 && ex.reps >= 1, ex.id);
+      assert.equal(typeof ex.weight, 'number', ex.id);
+      assert.ok(ex.weight === 0 || (ex.weight >= 10 && ex.weight <= 30 && ex.weight % 5 === 0), ex.id + ' ' + ex.weight);
+      assert.ok(ex.weightNote, ex.id);
       assert.ok(ex.cues && ex.cues.length >= 3, ex.id);
       assert.ok(ex.avoid && ex.avoid.length > 8, ex.id);
       assert.equal(banned.test(ex.name), false, ex.name);
+      if (ex.id === 'step-up') {
+        assert.match((ex.weightNote || '') + ' ' + (ex.safety || ''), /rail|wall/i);
+      }
+      if (ex.id === 'glute-bridge') assert.match(ex.name, /floor/i);
+      if (ex.id === 'chin-tuck' || ex.id === 'rear-delt-fly') {
+        assert.match(ex.safety || '', /pain, numbness, or tingling/i, ex.id);
+      }
     });
+    if (/Full Body/.test(day.title)) {
+      assert.ok(day.cooldown.some(line => /doorway/i.test(line)), day.id);
+    }
   });
 });
 
-test('the app opens the right day, and rest days say so', () => {
+test('the app opens the right day from the file, and rest days say so', () => {
   const days = W.normalize(week).days;
-  const pick = (iso) => W.pickDay(days, iso);
-  assert.deepEqual(pick('2026-11-20'), { index: 0, reason: 'today' });
-  assert.deepEqual(pick('2026-11-23'), { index: 1, reason: 'today' });
-  assert.deepEqual(pick('2026-11-25'), { index: 2, reason: 'today' });
-  assert.deepEqual(pick('2026-11-27'), { index: 3, reason: 'today' });
-  assert.deepEqual(pick('2026-11-21'), { index: 1, reason: 'upcoming' });
-  assert.deepEqual(pick('2026-11-24'), { index: 2, reason: 'upcoming' });
-  assert.deepEqual(pick('2026-11-26'), { index: 3, reason: 'upcoming' });
-  assert.deepEqual(pick('2026-11-19'), { index: 0, reason: 'upcoming' });
-  assert.deepEqual(pick('2026-11-28'), { index: 4, reason: 'upcoming' });
-  assert.deepEqual(pick('2026-11-29'), { index: 4, reason: 'upcoming' });
-  assert.deepEqual(pick('2026-11-30'), { index: 4, reason: 'today' });
-  assert.deepEqual(pick('2026-12-01'), { index: 5, reason: 'upcoming' });
-  assert.deepEqual(pick('2026-12-02'), { index: 5, reason: 'today' });
-  assert.deepEqual(pick('2026-12-03'), { index: 6, reason: 'upcoming' });
-  assert.deepEqual(pick('2026-12-04'), { index: 6, reason: 'today' });
-  assert.deepEqual(pick('2026-12-05'), { index: 7, reason: 'upcoming' });
-  assert.deepEqual(pick('2026-12-06'), { index: 7, reason: 'upcoming' });
-  assert.deepEqual(pick('2026-12-07'), { index: 7, reason: 'today' });
-  assert.deepEqual(pick('2026-12-08'), { index: 8, reason: 'upcoming' });
-  assert.deepEqual(pick('2026-12-09'), { index: 8, reason: 'today' });
-  assert.deepEqual(pick('2026-12-10'), { index: 9, reason: 'upcoming' });
-  assert.deepEqual(pick('2026-12-11'), { index: 9, reason: 'today' });
-  assert.deepEqual(pick('2026-12-12'), { index: 10, reason: 'upcoming' });
-  assert.deepEqual(pick('2026-12-13'), { index: 10, reason: 'upcoming' });
-  assert.deepEqual(pick('2026-12-14'), { index: 10, reason: 'today' });
-  assert.deepEqual(pick('2026-12-15'), { index: 11, reason: 'upcoming' });
-  assert.deepEqual(pick('2026-12-16'), { index: 11, reason: 'today' });
-  assert.deepEqual(pick('2026-12-17'), { index: 12, reason: 'upcoming' });
-  assert.deepEqual(pick('2026-12-18'), { index: 12, reason: 'today' });
-  assert.deepEqual(pick('2026-12-19'), { index: 12, reason: 'past' });
+  const first = days[0].date;
+  const last = days[days.length - 1].date;
+  days.forEach((day, i) => {
+    assert.deepEqual(W.pickDay(days, day.date), { index: i, reason: 'today' });
+    assert.equal(W.restMessage(day.date, day, 'today'), '');
+  });
+  assert.deepEqual(W.pickDay(days, addDays(first, -1)), { index: 0, reason: 'upcoming' });
+  const before = W.restMessage(addDays(first, -1), days[0], 'upcoming');
+  assert.match(before, /rest or treadmill day/);
+  assert.match(before, new RegExp(escapeRe(days[0].dateLabel)));
+  assert.match(before, new RegExp(escapeRe(days[0].title.replace(/ Day$/, ''))));
 
-  assert.equal(W.restMessage('2026-11-20', days[0], 'today'), '');
-  const tue = W.restMessage('2026-11-24', days[2], 'upcoming');
-  assert.match(tue, /rest or treadmill day/);
-  assert.match(tue, /Wed Nov 25/);
-  assert.match(tue, /8:00 AM/);
-  assert.match(tue, /Upper Body/);
-  const sun = W.restMessage('2026-11-29', days[4], 'upcoming');
-  assert.match(sun, /rest or treadmill day/);
-  assert.match(sun, /Mon Nov 30/);
-  assert.match(sun, /8:00 AM/);
-  assert.match(sun, /Lower Body/);
-  const nextTue = W.restMessage('2026-12-01', days[5], 'upcoming');
-  assert.match(nextTue, /rest or treadmill day/);
-  assert.match(nextTue, /Wed Dec 2/);
-  assert.match(nextTue, /Upper Body/);
-  const thu = W.restMessage('2026-12-03', days[6], 'upcoming');
-  assert.match(thu, /rest or treadmill day/);
-  assert.match(thu, /Fri Dec 4/);
-  assert.match(thu, /Full Body/);
-  const sat = W.restMessage('2026-12-05', days[7], 'upcoming');
-  assert.match(sat, /rest or treadmill day/);
-  assert.match(sat, /Mon Dec 7/);
-  assert.match(sat, /Lower Body/);
-  const tue8 = W.restMessage('2026-12-08', days[8], 'upcoming');
-  assert.match(tue8, /rest or treadmill day/);
-  assert.match(tue8, /Wed Dec 9/);
-  assert.match(tue8, /Upper Body/);
-  const thu10 = W.restMessage('2026-12-10', days[9], 'upcoming');
-  assert.match(thu10, /rest or treadmill day/);
-  assert.match(thu10, /Fri Dec 11/);
-  assert.match(thu10, /Full Body/);
-  const sat12 = W.restMessage('2026-12-12', days[10], 'upcoming');
-  assert.match(sat12, /rest or treadmill day/);
-  assert.match(sat12, /Mon Dec 14/);
-  assert.match(sat12, /Lower Body/);
-  const tue15 = W.restMessage('2026-12-15', days[11], 'upcoming');
-  assert.match(tue15, /rest or treadmill day/);
-  assert.match(tue15, /Wed Dec 16/);
-  assert.match(tue15, /Upper Body/);
-  const thu17 = W.restMessage('2026-12-17', days[12], 'upcoming');
-  assert.match(thu17, /rest or treadmill day/);
-  assert.match(thu17, /Fri Dec 18/);
-  assert.match(thu17, /8:00 AM/);
-  assert.match(thu17, /Full Body/);
-  const sat19 = W.restMessage('2026-12-19', days[12], 'past');
-  assert.match(sat19, /finished/);
-  assert.match(sat19, /Fri Dec 18/);
+  for (let iso = first; iso <= last; iso = addDays(iso, 1)) {
+    const pick = W.pickDay(days, iso);
+    const exact = days.findIndex(d => d.date === iso);
+    if (exact >= 0) {
+      assert.deepEqual(pick, { index: exact, reason: 'today' });
+      continue;
+    }
+    const next = days.findIndex(d => d.date > iso);
+    assert.equal(next >= 0, true, iso);
+    assert.deepEqual(pick, { index: next, reason: 'upcoming' });
+    const msg = W.restMessage(iso, days[next], pick.reason);
+    assert.match(msg, /rest or treadmill day/);
+    assert.match(msg, new RegExp(escapeRe(W.weekdayLong(iso))));
+    assert.match(msg, new RegExp(escapeRe(days[next].dateLabel)));
+    assert.match(msg, /8:00 AM/);
+    assert.match(msg, new RegExp(escapeRe(days[next].title.replace(/ Day$/, ''))));
+  }
+
+  const after = addDays(last, 1);
+  assert.deepEqual(W.pickDay(days, after), { index: days.length - 1, reason: 'past' });
+  const done = W.restMessage(after, days[days.length - 1], 'past');
+  assert.match(done, /finished/);
+  assert.match(done, new RegExp(escapeRe(days[days.length - 1].dateLabel)));
 });
 
 test('New York date does not follow UTC across midnight', () => {
@@ -451,35 +170,41 @@ test('a single-day file still loads', () => {
 });
 
 test('Finish payload keeps the old keys and names the day', () => {
-  const day = W.normalize(week).days.find(d => d.id === '2026-11-25-upper');
+  const days = W.normalize(week).days;
+  const day = days.find(d => d.exercises.some(e => e.weight > 0)) || days[0];
   const state = W.freshState(day);
   assert.equal(W.stateFits(day, state), true);
-  const press = day.exercises.findIndex(e => e.id === 'floor-press');
-  assert.ok(press >= 0);
-  state.ex[press].sets[0].done = true;
-  state.ex[press].sets[0].weight = 20;
-  state.ex[press].sets[0].reps = 10;
-  const sent = '2026-11-25T13:00:00.000Z';
+  const loaded = day.exercises.findIndex(e => e.weight > 0);
+  const exIndex = loaded >= 0 ? loaded : 0;
+  const planned = day.exercises[exIndex];
+  state.ex[exIndex].sets[0].done = true;
+  state.ex[exIndex].sets[0].weight = planned.weight || 0;
+  state.ex[exIndex].sets[0].reps = planned.reps;
+  const sent = day.date + 'T13:00:00.000Z';
   const body = W.buildPayload(day, state, 'finished', {
     finishedAt: sent,
     log: W.logText(day, state)
   }, sent);
   assert.deepEqual(Object.keys(body), ['event', 'date', 'workout', 'workoutId', 'sentAt', 'finishedAt', 'log', 'exercises']);
   assert.equal(body.event, 'finished');
-  assert.equal(body.date, '2026-11-25');
-  assert.equal(body.workout, 'Upper Body Day');
-  assert.equal(body.workoutId, '2026-11-25-upper');
-  assert.equal(body.exercises[press].sets[0].weight, 20);
-  assert.equal(body.exercises[press].sets[0].done, true);
+  assert.equal(body.date, day.date);
+  assert.equal(body.workout, day.title);
+  assert.equal(body.workoutId, day.id);
+  assert.equal(body.exercises[exIndex].sets[0].done, true);
+  if (planned.weight) {
+    assert.equal(body.exercises[exIndex].sets[0].weight, planned.weight);
+    assert.match(body.log, new RegExp(planned.weight + ' lb × ' + planned.reps));
+  } else {
+    assert.equal(body.exercises[exIndex].sets[0].weight, 0);
+  }
   const bug = day.exercises.findIndex(e => e.id === 'dead-bug');
   if (bug >= 0) assert.equal(body.exercises[bug].sets[0].weight, 0);
-  assert.match(body.log, /Upper Body Day · Wed Nov 25 · 2026-11-25-upper/);
-  assert.match(body.log, /20 lb × 10/);
+  assert.match(body.log, new RegExp(escapeRe(day.title + ' · ' + day.dateLabel + ' · ' + day.id)));
 
-  const setBody = W.buildPayload(day, state, 'set', { exercise: 'floor-press', set: 1 }, sent);
+  const setBody = W.buildPayload(day, state, 'set', { exercise: planned.id, set: 1 }, sent);
   assert.equal(setBody.event, 'set');
-  assert.equal(setBody.exercise, 'floor-press');
+  assert.equal(setBody.exercise, planned.id);
   assert.equal(setBody.set, 1);
-  assert.equal(setBody.workoutId, '2026-11-25-upper');
+  assert.equal(setBody.workoutId, day.id);
   assert.ok(Array.isArray(setBody.exercises));
 });

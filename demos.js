@@ -2,6 +2,8 @@
    camera angles. Any move without a clip keeps the drawn figures:
    two angles, fixed-length limbs, dumbbells in the real grip. Side and front
    (or above) share one clock. p=0 and p=1 match the cue sequence.
+   If a clip fails to load (offline, missing file, decode error), the card
+   falls back to those drawn figures so the demo box is never blank.
    Off-screen demos do not paint or download video. Reduced motion starts paused. */
 (function (root, factory) {
   const api = factory();
@@ -1578,8 +1580,7 @@
       '<div class="dbar"><span class="dlab">Silent loop</span><button class="dplay" type="button">Pause</button></div></div>';
   }
 
-  function html(id, col) {
-    if (clipOf(id)) return clipHtml(id, col);
+  function drawnHtml(id, col) {
     const d = find(id);
     const views = d.views.map(function (v) {
       return '<figure><figcaption>' + v.label + '</figcaption><svg viewBox="0 -8 200 174" data-view="' + v.k + '" role="img" aria-label="' + v.label + ' view of ' + niceName(resolve(id)) + '"></svg></figure>';
@@ -1587,11 +1588,17 @@
     return '<div class="demo" data-demo="' + resolve(id) + '" data-col="' + (col || '') + '"><div class="dviews">' + views + '</div><div class="dbar"><span class="dlab">&nbsp;</span><button class="dplay" type="button">Pause</button></div></div>';
   }
 
+  function html(id, col, opts) {
+    if (!(opts && opts.drawn) && clipOf(id)) return clipHtml(id, col);
+    return drawnHtml(id, col);
+  }
+
   const api = {
     ids: Object.keys(D).filter(function (k) { return k !== 'generic'; }),
     resolve: resolve,
     sample: sample,
     html: html,
+    drawnHtml: drawnHtml,
     clips: clipOf,
     clipView: clipView,
     mount: function () {},
@@ -1635,6 +1642,31 @@
     return n;
   }
 
+  function fallbackDrawn(el) {
+    if (!el || !el.isConnected || !isClip(el) || el.dataset.fallback === 'drawn') return;
+    el.dataset.fallback = 'drawn';
+    const holder = document.createElement('div');
+    holder.innerHTML = drawnHtml(el.dataset.demo, el.dataset.col || '');
+    const next = holder.firstElementChild;
+    if (!next) return;
+    next.dataset.fallback = 'drawn';
+    if (io) io.unobserve(el);
+    live.delete(el);
+    el.replaceWith(next);
+    try { paintOne(next, playing ? (performance.now() - t0) / 1000 : 0); } catch (err) { /* ignore a bad pose */ }
+    if (io) io.observe(next);
+    else live.add(next);
+    syncBtns();
+    kick();
+  }
+
+  function watchClip(el) {
+    const video = el.querySelector('video');
+    if (!video || video.dataset.watch === '1') return;
+    video.dataset.watch = '1';
+    video.addEventListener('error', function () { fallbackDrawn(el); });
+  }
+
   function syncAngle(el, view) {
     el.querySelectorAll('.dangle').forEach(function (b) {
       b.setAttribute('aria-pressed', b.dataset.angle === view.angle ? 'true' : 'false');
@@ -1649,6 +1681,7 @@
   function loadClip(el, play) {
     const video = el.querySelector('video');
     if (!video) return;
+    watchClip(el);
     const view = clipView(el.dataset.demo, video.dataset.angle || chosenAngle(el.dataset.demo));
     if (!view) return;
     syncAngle(el, view);
@@ -1675,9 +1708,20 @@
     }
     const token = String(++clipToken);
     video.dataset.token = token;
+    const wait = setTimeout(function () {
+      if (video.dataset.token !== token) return;
+      if (video.readyState >= 1) return;
+      fallbackDrawn(el);
+    }, 6000);
     video.addEventListener('loadedmetadata', function () {
       if (video.dataset.token !== token) return;
+      clearTimeout(wait);
       begin();
+    }, { once: true });
+    video.addEventListener('error', function () {
+      if (video.dataset.token !== token) return;
+      clearTimeout(wait);
+      fallbackDrawn(el);
     }, { once: true });
     video.dataset.loaded = view.src;
     video.preload = 'metadata';
@@ -1764,6 +1808,7 @@
       if (io) io.observe(el);
       else live.add(el);
       if (isClip(el)) {
+        watchClip(el);
         if (!io) loadClip(el, wantsMotion());
       } else {
         try { paintOne(el, playing ? (performance.now() - t0) / 1000 : 0); } catch (err) { /* ignore a bad pose */ }
