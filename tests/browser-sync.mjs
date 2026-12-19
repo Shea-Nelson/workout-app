@@ -16,6 +16,9 @@ fs.mkdirSync(shots, { recursive: true });
 
 const KEY = 'Bearer test-key-1234';
 const SECRET = 'zz-secret-token';
+const week = JSON.parse(fs.readFileSync(path.join(root, 'workout.json'), 'utf8'));
+const previewDay = week.days.find(day => /^Wed/.test(day.dateLabel || '')) || week.days[0];
+const previewTab = String(previewDay.dateLabel || '').split(' ')[0];
 
 function contentType(file) {
   if (file.endsWith('.html')) return 'text/html; charset=utf-8';
@@ -87,8 +90,8 @@ async function openApp(context, app) {
   const page = await context.newPage();
   const errors = [];
   page.on('pageerror', err => errors.push(err.message));
-  await page.goto(app + '/?asof=2026-11-11', { waitUntil: 'domcontentloaded' });
-  await page.waitForFunction(() => /Wed/.test(document.getElementById('finish').textContent));
+  await page.goto(app + '/?asof=' + previewDay.date, { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction((tab) => document.getElementById('finish').textContent.includes(tab), previewTab);
   return { page, errors };
 }
 
@@ -157,13 +160,13 @@ try {
     const sync = await page.locator('#doneSync').innerText();
     const summary = await page.locator('#doneSummary').innerText();
     check('finish without webhook explains that', /not set up/.test(sync) && /saved on this phone/i.test(sync), sync);
-    check('finish summary names the day', /Wed Nov 11/.test(summary) && /Upper Body/.test(summary), summary);
+    check('finish summary names the day', summary.includes(previewDay.dateLabel) && summary.includes(previewDay.title.replace(/ Day$/, '')), summary);
     check('settings action is visible', await page.locator('#doneSettings').isVisible());
-    const saved = await page.evaluate(() => {
-      const state = JSON.parse(localStorage.getItem('wk.log.2026-11-11-upper'));
+    const saved = await page.evaluate((id) => {
+      const state = JSON.parse(localStorage.getItem('wk.log.' + id));
       const queue = JSON.parse(localStorage.getItem('wk.queue') || '[]');
       return { finished: state && state.finished, events: queue.map(item => (item.body || item).event) };
-    });
+    }, previewDay.id);
     check('finish is stored locally and queued', saved.finished === true && saved.events.includes('finished'), JSON.stringify(saved));
     await page.screenshot({ path: path.join(shots, 'phone-finish-unset.png') });
     check('no page errors without webhook', errors.length === 0, errors.join(' | '));
@@ -188,7 +191,7 @@ try {
     check('desktop finish says sent', /Sent to your webhook/.test(await page.locator('#doneSync').innerText()));
     check('webhook got the finished log', !!finished, JSON.stringify(posts.map(p => p.body.event)));
     check('Authorization header is the pasted value', finished && finished.auth === KEY, finished && finished.auth);
-    check('body is JSON with the workout', finished && finished.type.includes('application/json') && finished.body.workout === 'Upper Body' && finished.body.date === '2026-11-11' && Array.isArray(finished.body.exercises));
+    check('body is JSON with the workout', finished && finished.type.includes('application/json') && finished.body.workout === previewDay.title && finished.body.date === previewDay.date && Array.isArray(finished.body.exercises));
     check('a done set is in the log', finished && finished.body.exercises.some(ex => ex.sets.some(set => set.done)));
     const queued = await page.evaluate(() => JSON.parse(localStorage.getItem('wk.queue') || '[]'));
     check('queue is empty after a confirmed send', queued.length === 0, JSON.stringify(queued));
