@@ -38,6 +38,9 @@ test('the week file is internally consistent and follows the standing split', ()
   assert.match(week.weekStart, DATE_RE);
   assert.match(week.weekEnd, DATE_RE);
   assert.ok(week.weekStart <= week.weekEnd);
+  assert.equal(W.weekdayLong(week.weekStart), 'Monday');
+  assert.equal(W.weekdayLong(week.weekEnd), 'Sunday');
+  assert.equal(addDays(week.weekStart, 13), week.weekEnd);
   assert.ok(week.title);
   assert.deepEqual(week.schedule.strengthDays, ['Monday', 'Wednesday', 'Friday']);
   assert.equal(week.schedule.time, '08:00');
@@ -72,6 +75,18 @@ test('the week file is internally consistent and follows the standing split', ()
     if (day.date >= week.schedule.split.effective) {
       assert.match(day.title, new RegExp('^' + escapeRe(week.schedule.split[weekday])));
     }
+    assert.equal(day.date >= week.weekStart && day.date <= week.weekEnd, true, day.id);
+  });
+});
+
+test('the plan file stays on a rolling window of last week plus this week', () => {
+  assert.match(week.authoring, /rolling window/i);
+  assert.match(week.authoring, /current week plus last week/i);
+  const ids = week.days.map(day => day.id);
+  assert.deepEqual(ids, [...ids].sort());
+  week.days.forEach(day => {
+    assert.equal(day.date >= week.weekStart, true, day.id);
+    assert.equal(day.date <= week.weekEnd, true, day.id);
   });
 });
 

@@ -1,0 +1,11 @@
+{
+  "name": "workout-app",
+  "private": true,
+  "description": "Home-screen strength workouts served by GitHub Pages.",
+  "scripts": {
+    "test": "node --test tests/demos.test.js tests/redirects.test.js tests/sync.test.js tests/workout-week.test.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

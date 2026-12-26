@@ -6,20 +6,24 @@ Home-screen strength workouts, served by GitHub Pages from this repo. Open the a
 
 The app POSTs `Content-Type: application/json` and the same JSON keys as before. It sends an `Authorization` header only when a key is saved. That request is cross-origin, so the browser asks the webhook for permission first. If the webhook does not allow this website, the summary says the browser blocked the send and the log stays on the phone. `api2.cursor.sh` and `api.cursor.com` only allow that browser check from cursor.com, so this page talks to the relay instead. The relay forwards the log to the Grok Bot webhook. Tap **Send test** on the Auto-sync screen to see the result in plain words.
 
-The plan for the week lives in [`workout.json`](workout.json). A scheduled job edits that file by hand and pushes it once a week, or the night before. The service worker fetches that file network-first, so a plan-only update does not need a cache-version bump.
+The plan lives in [`workout.json`](workout.json). A scheduled job edits that file by hand and pushes it once a week, or the night before. Keep a rolling window of the current week plus last week. Drop sessions older than that when the new week is added. Completed history is already saved privately outside this repo. The service worker fetches that file network-first, so a plan-only update does not need a cache-version bump.
+
+## Tests
+
+`npm test` runs the four Node test files in `tests/`: `demos.test.js`, `redirects.test.js`, `sync.test.js`, and `workout-week.test.js`. GitHub Actions runs that same command on every pull request and on pushes to `main`. The browser scripts `tests/browser-demos.mjs` and `tests/browser-sync.mjs` stay manual.
 
 ## Week file
 
-`workout.json` is one week. The app picks the day from the calendar date in `America/New_York`.
+`workout.json` holds the current week plus last week. The app picks the day from the calendar date in `America/New_York`.
 
 ```json
 {
   "schema": "workout.week",
   "schemaVersion": 1,
   "timezone": "America/New_York",
-  "weekStart": "2026-11-09",
-  "weekEnd": "2026-11-15",
-  "title": "Week of Nov 9, 2026",
+  "weekStart": "2026-12-14",
+  "weekEnd": "2026-12-27",
+  "title": "Dec 14 – Dec 27, 2026",
   "schedule": {
     "strengthDays": ["Monday", "Wednesday", "Friday"],
     "time": "08:00",
@@ -30,7 +34,7 @@ The plan for the week lives in [`workout.json`](workout.json). A scheduled job e
 }
 ```
 
-`weekStart` is the Monday the week opens on (`YYYY-MM-DD`). `days` lists only the strength workouts, in any order. The app sorts them by `date`. Tuesday, Thursday, and the weekend are rest or treadmill days because they are not in `days`.
+`weekStart` is the Monday last week opens on (`YYYY-MM-DD`). `weekEnd` is the Sunday this week closes on. Together they cover the rolling two-week window. `days` lists only the strength workouts still in that window, in any order. The app sorts them by `date`. Tuesday, Thursday, and the weekend are rest or treadmill days because they are not in `days`.
 
 Each day:
 
